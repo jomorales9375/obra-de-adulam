@@ -51,3 +51,4 @@ server/.cache/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+.netlify

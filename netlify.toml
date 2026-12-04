@@ -31,6 +31,7 @@
   [headers.values]
     Cache-Control = "public, max-age=60"
 
+# Keep API proxies forced here as well (belt-and-suspenders with public/_redirects).
 [[redirects]]
   from = "/api/media/services"
   to = "/.netlify/functions/media"
