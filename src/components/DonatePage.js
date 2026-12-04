@@ -1,188 +1,170 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
+import PageHero from './PageHero';
+import Reveal from './Reveal';
+import Seo from './Seo';
+import { CHURCH } from '../config/church';
 
 const DonatePage = () => {
   const [showZelleModal, setShowZelleModal] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const handleZelleDonation = () => {
-    setShowZelleModal(true);
+  useEffect(() => {
+    if (!showZelleModal) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setShowZelleModal(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showZelleModal]);
+
+  const copyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(CHURCH.phoneZelle);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <Helmet>
-        <title>Donar - Apoya Nuestra Misión</title>
-        <meta name="description" content="Apoya nuestra misión con una donación. Formas de dar, instrucciones de Zelle, donación presencial y más. Tu generosidad nos permite continuar predicando el evangelio." />
-        <meta name="keywords" content="donar, obra de adulam, iglesia, donaciones, zelle, apoya, misión, evangelio" />
-        <meta property="og:title" content="Donar - Apoya Nuestra Misión" />
-        <meta property="og:description" content="Apoya nuestra misión con una donación. Formas de dar, instrucciones de Zelle, donación presencial y más. Tu generosidad nos permite continuar predicando el evangelio." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.obradeadulam.org/donate" />
-        <meta property="og:image" content="/Adulam%20Logo.jpg" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Donar - Apoya Nuestra Misión" />
-        <meta name="twitter:description" content="Apoya nuestra misión con una donación. Formas de dar, instrucciones de Zelle, donación presencial y más. Tu generosidad nos permite continuar predicando el evangelio." />
-        <meta name="twitter:image" content="/Adulam%20Logo.jpg" />
-      </Helmet>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-[#021526] to-[#021526] text-white py-20">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            Apoya Nuestra Misión
-          </h1>
-          <p className="text-xl text-slate-200 max-w-3xl mx-auto">
-            Tu generosidad nos permite continuar predicando el evangelio, 
-            haciendo discípulos y sirviendo a nuestra comunidad con amor y compasión.
-          </p>
-        </div>
-      </section>
+    <div className="bg-paper">
+      <Seo
+        title="Donar — Apoya nuestra misión"
+        description="Apoya la misión de Obra de Adulam con una donación. Instrucciones de Zelle, ofrenda presencial y más formas de dar."
+        path="/donate"
+        image="/Servicio.jpg"
+      />
 
-      {/* Donation Options */}
-      <section className="py-20 bg-gradient-to-br from-white to-slate-50 relative">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-              Formas de Dar
-            </h2>
-            <div className="w-32 h-1 bg-gradient-to-r from-[#03346E] to-[#1e40af] mx-auto mb-8"></div>
-            <p className="text-slate-700 max-w-3xl mx-auto text-lg leading-relaxed">
-              Elige la forma más conveniente para ti. Todas las donaciones son seguras y nos ayudan 
-              a continuar nuestra misión de compartir el amor de Cristo.
+      <PageHero
+        eyebrow="Generosidad"
+        title="Apoya la misión. Multiplica el impacto."
+        description="Tu ofrenda nos permite continuar predicando el evangelio, formando discípulos y sirviendo con amor."
+        image="/Servicio.jpg"
+      />
+
+      <section className="container-site py-20 md:py-28">
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow">Formas de dar</p>
+          <h2 className="display mt-4 text-display-md">Elige lo que sea más sencillo para ti</h2>
+          <p className="mt-5 text-lg text-ink/65">
+            Todas las donaciones nos ayudan a continuar compartiendo el amor de Cristo.
+          </p>
+        </Reveal>
+
+        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <Reveal className="border border-ink/10 bg-white p-8 md:p-10">
+            <p className="text-sm uppercase tracking-[0.2em] text-ocean">Digital</p>
+            <h3 className="display mt-3 text-3xl">Donación por Zelle</h3>
+            <p className="mt-4 text-ink/65 leading-relaxed">
+              Transferencia directa sin comisiones a nuestra cuenta bancaria.
             </p>
-          </div>
+            <ul className="mt-6 space-y-2 text-ink/70">
+              <li>• Sin comisiones</li>
+              <li>• Transferencia instantánea</li>
+              <li>• Directo a nuestra cuenta</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowZelleModal(true)}
+              className="btn-primary mt-8 uppercase tracking-[0.14em]"
+            >
+              Ver instrucciones Zelle
+            </button>
+          </Reveal>
 
-          {/* Payment Methods Grid */}
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Zelle Option */}
-            <div className="bg-white rounded-2xl shadow-2xl p-10 text-center border border-slate-200 hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-2 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#03346E]/5 to-transparent"></div>
-              <div className="relative z-10">
-                <div className="w-20 h-20 bg-gradient-to-br from-[#6B46C1] to-[#805AD5] rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg">
-                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-6">Donación por Zelle</h3>
-                <p className="text-slate-600 mb-8 text-lg leading-relaxed">
-                  Transferencia directa sin comisiones. Envía tu donación directamente 
-                  a nuestra cuenta bancaria usando Zelle.
-                </p>
-                <div className="text-sm text-slate-500 mb-8">
-                  <p>• Sin comisiones</p>
-                  <p>• Transferencia instantánea</p>
-                  <p>• Directo a nuestra cuenta</p>
-                </div>
-                <button 
-                  onClick={handleZelleDonation}
-                  className="bg-gradient-to-r from-[#03346E] to-[#1e40af] text-white px-8 py-4 rounded-xl font-semibold hover:from-[#1e40af] hover:to-[#03346E] transition-all duration-300 w-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
-                >
-                  Ver Instrucciones Zelle
-                </button>
-              </div>
+          <Reveal className="relative overflow-hidden bg-ink p-8 text-white md:p-10" delay={2}>
+            <img
+              src="/service.jpg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-25"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-ocean/50" />
+            <div className="relative z-10">
+              <p className="text-sm uppercase tracking-[0.2em] text-brass-soft">En persona</p>
+              <h3 className="mt-3 font-display text-3xl text-white">Donación presencial</h3>
+              <p className="mt-4 text-white/70 leading-relaxed">
+                Únete a nosotros en los servicios dominicales y participa en la ofrenda
+                durante el culto.
+              </p>
+              <Link to="/visit" className="btn-light mt-8 inline-flex uppercase tracking-[0.14em]">
+                Visítanos
+              </Link>
             </div>
-
-            {/* In-Person Giving */}
-            <div className="bg-gradient-to-br from-[#021526] to-[#03346E] rounded-2xl shadow-2xl p-10 text-center text-white hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-2 relative overflow-hidden">
-              <div className="relative z-10">
-                <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg backdrop-blur-sm">
-                  <span className="text-3xl">🏛️</span>
-                </div>
-                <h3 className="text-2xl font-bold mb-6">Donación Presencial</h3>
-                <p className="text-slate-200 mb-8 text-lg leading-relaxed">
-                  Únete a nosotros en nuestros servicios dominicales y participa en la ofrenda 
-                  durante el culto. Experimenta la bendición de dar en comunidad.
-                </p>
-                <Link 
-                  to="/visit"
-                  className="inline-block bg-white text-[#021526] px-8 py-4 rounded-xl font-semibold hover:bg-slate-100 transition-all duration-300 w-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
-                >
-                  Visítanos
-                </Link>
-              </div>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-
-
-      {/* Contact Section */}
-      <section className="py-20 bg-gradient-to-br from-[#021526] via-[#03346E] to-[#1e40af] text-white relative overflow-hidden">
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h2 className="text-4xl md:text-5xl font-bold mb-8">¿Tienes Preguntas?</h2>
-          <div className="w-32 h-1 bg-white mx-auto mb-8"></div>
-          <p className="text-slate-200 mb-12 max-w-3xl mx-auto text-xl leading-relaxed">
-            Si tienes preguntas sobre las donaciones o quieres saber más sobre cómo 
-            se utilizan los fondos, no dudes en contactarnos. Estamos aquí para ayudarte.
-          </p>
-          <div className="space-y-6 md:space-y-0 md:space-x-8 md:flex md:justify-center">
-            <Link
-              to="/prayer"
-              className="inline-block bg-white text-[#021526] px-10 py-5 rounded-xl font-semibold hover:bg-slate-100 transition-all duration-300 text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              Envía un Mensaje
-            </Link>
-            <Link
-              to="/visit"
-              className="inline-block bg-transparent text-white border-2 border-white px-10 py-5 rounded-xl font-semibold hover:bg-white hover:text-[#021526] transition-all duration-300 text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              Visítanos
-            </Link>
-          </div>
+      <section className="bg-sand-soft py-20 md:py-24">
+        <div className="container-site text-center">
+          <Reveal>
+            <h2 className="display text-display-md">¿Tienes preguntas sobre las ofrendas?</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-ink/65">
+              Si quieres saber más sobre cómo se utilizan los fondos, estamos aquí para ayudarte.
+            </p>
+            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+              <Link to="/visit" className="btn-primary uppercase tracking-[0.14em]">
+                Contáctanos
+              </Link>
+              <Link to="/prayer" className="btn-ghost uppercase tracking-[0.14em]">
+                Enviar un mensaje
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Zelle Instructions Modal */}
       {showZelleModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
-            <div className="w-16 h-16 bg-gradient-to-br from-[#6B46C1] to-[#805AD5] rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-              </svg>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="zelle-modal-title"
+          onClick={() => setShowZelleModal(false)}
+        >
+          <div
+            className="w-full max-w-md border border-ink/10 bg-white p-8"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 id="zelle-modal-title" className="font-display text-3xl text-ink">
+              Donación por Zelle
+            </h3>
+            <p className="mt-3 text-ink/65">Para donar por Zelle, sigue estos pasos:</p>
+            <div className="mt-6 space-y-3 border border-ink/10 bg-sand-soft p-5 text-left">
+              <p>
+                <span className="font-medium text-ocean">Teléfono:</span> {CHURCH.phoneZelle}
+              </p>
+              <p>
+                <span className="font-medium text-ocean">Nombre:</span> Obra de Adulam Church
+              </p>
             </div>
-            <h3 className="text-2xl font-bold text-slate-900 mb-4">Donación por Zelle</h3>
-            <p className="text-slate-600 mb-6">
-              Para donar por Zelle, sigue estos pasos:
-            </p>
-            <div className="bg-slate-50 rounded-xl p-6 mb-6 text-left">
-              <h4 className="font-semibold text-slate-900 mb-4">Información de Zelle:</h4>
-              <div className="space-y-3">
-                <div className="flex items-center">
-                  <span className="text-[#03346E] font-semibold w-20">Teléfono:</span>
-                  <span className="text-slate-700">(510) 804-1422</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-[#03346E] font-semibold w-20">Nombre:</span>
-                  <span className="text-slate-700">Obra de Adulam Church</span>
-                </div>
-              </div>
-            </div>
-            <div className="bg-blue-50 rounded-xl p-6 mb-6 text-left">
-              <h4 className="font-semibold text-slate-900 mb-3">Instrucciones:</h4>
-              <ol className="text-sm text-slate-700 space-y-2">
-                <li>1. Abre la aplicación de tu banco</li>
-                <li>2. Busca la opción "Zelle" o "Send Money"</li>
-                <li>3. Ingresa el teléfono: <span className="font-mono bg-slate-200 px-2 py-1 rounded">(510) 804-1422</span></li>
-                <li>4. Confirma el nombre: <span className="font-semibold">Obra de Adulam Church</span></li>
-                <li>5. Ingresa el monto que deseas donar</li>
-                <li>6. Completa la transferencia</li>
-              </ol>
-            </div>
-            <div className="flex space-x-4">
-              <button 
-                onClick={() => {
-                  navigator.clipboard.writeText('(510) 804-1422');
-                  alert('Teléfono copiado al portapapeles!');
-                }}
-                className="flex-1 bg-[#03346E] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#03346E]/80 transition duration-300"
+            <ol className="mt-6 space-y-2 text-left text-sm text-ink/70">
+              <li>1. Abre la aplicación de tu banco</li>
+              <li>2. Busca la opción “Zelle” o “Send Money”</li>
+              <li>3. Ingresa el teléfono: {CHURCH.phoneZelle}</li>
+              <li>4. Confirma el nombre: Obra de Adulam Church</li>
+              <li>5. Ingresa el monto que deseas donar</li>
+              <li>6. Completa la transferencia</li>
+            </ol>
+            <div className="mt-8 flex gap-3">
+              <button
+                type="button"
+                onClick={copyPhone}
+                className="btn-primary flex-1 !px-4 uppercase tracking-[0.1em]"
               >
-                Copiar Teléfono
+                {copied ? 'Copiado' : 'Copiar teléfono'}
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => setShowZelleModal(false)}
-                className="flex-1 bg-slate-200 text-slate-700 px-6 py-3 rounded-xl font-semibold hover:bg-slate-300 transition duration-300"
+                className="btn-ghost flex-1 !px-4 uppercase tracking-[0.1em]"
               >
                 Cerrar
               </button>
@@ -190,10 +172,8 @@ const DonatePage = () => {
           </div>
         </div>
       )}
-
-
     </div>
   );
 };
 
-export default DonatePage; 
+export default DonatePage;

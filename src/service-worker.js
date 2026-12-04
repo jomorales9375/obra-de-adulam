@@ -6,7 +6,7 @@
 
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
-import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
+import { precacheAndRoute, matchPrecache } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { StaleWhileRevalidate, CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
@@ -14,33 +14,33 @@ import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 clientsClaim();
 
 // Cache version for busting - increment this when deploying major updates
-const CACHE_VERSION = 'v1.5.0';
+const CACHE_VERSION = 'v1.6.0';
 const CACHE_NAMES = {
   images: `images-${CACHE_VERSION}`,
   videos: `videos-${CACHE_VERSION}`,
   api: `api-${CACHE_VERSION}`,
   static: `static-${CACHE_VERSION}`,
-  offline: `offline-${CACHE_VERSION}`
+  offline: `offline-${CACHE_VERSION}`,
 };
 
-// Clean up old caches on activation
+// Only prune our own versioned runtime caches. Never delete Workbox precache
+// buckets (that previously broke SPA navigations after activate).
+const isStaleRuntimeCache = (cacheName) =>
+  /^(images|videos|api|static|offline)-v/.test(cacheName) &&
+  !Object.values(CACHE_NAMES).includes(cacheName);
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          // Delete old caches that don't match current version
-          if (!Object.values(CACHE_NAMES).includes(cacheName)) {
-            console.log('Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-          return Promise.resolve(); // Return a resolved promise for current caches
-        })
-      );
-    }).then(() => {
-      // Force update all clients to ensure they get the latest version
-      return self.clients.claim();
-    })
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter(isStaleRuntimeCache)
+            .map((cacheName) => caches.delete(cacheName))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
@@ -50,27 +50,43 @@ self.addEventListener('activate', (event) => {
 // even if you decide not to use precaching. See https://cra.link/PWA
 precacheAndRoute(self.__WB_MANIFEST);
 
-// Set up App Shell-style routing for SPA
+// SPA navigations: always return a fresh 200 Response from the precached
+// shell so hosts that 301 /index.html (or similar) cannot break deep links.
 const fileExtensionRegexp = new RegExp('/[^/?]+\\.[^/]+$');
 registerRoute(
-  // Return false to exempt requests from being fulfilled by index.html.
   ({ request, url }) => {
-    // If this isn't a navigation, skip.
-    if (request.mode !== 'navigate') {
-      return false;
-    } // If this is a URL that starts with /_, skip.
-
-    if (url.pathname.startsWith('/_')) {
-      return false;
-    } // If this looks like a URL for a resource, because it contains // a file extension, skip.
-
-    if (url.pathname.match(fileExtensionRegexp)) {
-      return false;
-    } // Return true to signal that we want to use the handler.
-
+    if (request.mode !== 'navigate') return false;
+    if (url.pathname.startsWith('/_')) return false;
+    if (url.pathname.startsWith('/api/')) return false;
+    if (url.pathname.match(fileExtensionRegexp)) return false;
     return true;
   },
-  createHandlerBoundToURL(process.env.PUBLIC_URL + '/index.html')
+  async () => {
+    const cached = await matchPrecache('/index.html');
+    if (cached) {
+      return new Response(await cached.blob(), {
+        status: 200,
+        statusText: 'OK',
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        },
+      });
+    }
+    // Network fallback without following a redirect into a failed navigation.
+    const response = await fetch('/index.html', { redirect: 'follow' });
+    if (!response.ok) {
+      return Response.error();
+    }
+    return new Response(await response.blob(), {
+      status: 200,
+      statusText: 'OK',
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      },
+    });
+  }
 );
 
 // Cache images with CacheFirst strategy for better performance
