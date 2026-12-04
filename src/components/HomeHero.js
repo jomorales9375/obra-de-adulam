@@ -1,0 +1,134 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import HOME_HERO_MEDIA from '../config/homeHeroMedia';
+
+const HomeHero = () => {
+  const [ready, setReady] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => setReduceMotion(mediaQuery.matches);
+
+    updateMotionPreference();
+    mediaQuery.addEventListener?.('change', updateMotionPreference);
+
+    const timer = window.setTimeout(() => setReady(true), 80);
+
+    let ticking = false;
+    const handleScroll = () => {
+      if (mediaQuery.matches || ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        setScrollY(window.scrollY);
+        ticking = false;
+      });
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      mediaQuery.removeEventListener?.('change', updateMotionPreference);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  const columnOffsets = useMemo(() => {
+    if (reduceMotion) return { left: 0, right: 0 };
+
+    return {
+      left: Math.min(scrollY * 0.03, 16),
+      right: -Math.min(scrollY * 0.05, 24),
+    };
+  }, [reduceMotion, scrollY]);
+
+  const renderPhotoCard = (photo, index) => (
+    <figure
+      key={photo.id}
+      className={`group relative overflow-hidden bg-sand-soft ${photo.frameClass}`}
+      style={
+        reduceMotion
+          ? undefined
+          : {
+              opacity: ready ? 1 : 0,
+              transform: ready ? 'translateY(0)' : `translateY(${20 + index * 10}px)`,
+              transitionDelay: `${120 + index * 90}ms`,
+            }
+      }
+    >
+      <img
+        src={photo.src}
+        alt={photo.alt}
+        className={`h-full w-full object-cover transition-transform duration-[1400ms] ease-cinematic group-hover:scale-[1.025] ${photo.objectClass}`}
+        loading={photo.priority === 'high' ? 'eager' : 'lazy'}
+        fetchPriority={photo.priority === 'high' ? 'high' : 'auto'}
+        decoding="async"
+        sizes="(max-width: 767px) 50vw, (max-width: 1279px) 38vw, 22vw"
+      />
+    </figure>
+  );
+
+  return (
+    <section className="relative overflow-hidden bg-paper text-ink">
+      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/62 via-ink/18 to-transparent lg:h-24 lg:from-ink/40 lg:via-ink/6" />
+      <div className="container-site relative z-10">
+        <div className="grid items-center gap-8 pb-6 pt-28 md:gap-10 md:pb-10 md:pt-32 lg:min-h-[calc(100svh-1rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-10 lg:pb-8 lg:pt-24 xl:max-h-[54rem] xl:gap-14 xl:pb-10">
+          <div className="flex items-center lg:min-h-[34rem] xl:min-h-[38rem]">
+            <div
+              className={`max-w-[38rem] transition-all duration-1000 ease-cinematic ${
+                ready || reduceMotion ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              }`}
+            >
+              <p className="eyebrow text-ink/55">Obra de Adulam · Richmond, CA</p>
+              <h1 className="display mt-5 max-w-[11.5ch] text-[2.85rem] leading-[0.92] text-ink sm:text-[3.5rem] md:text-[4rem] lg:text-[4.35rem] xl:text-[4.7rem]">
+                Encuentra a Dios.
+                <span className="block">Encuentra hogar.</span>
+              </h1>
+              <p className="mt-6 max-w-[34rem] text-base leading-8 text-ink/68 sm:text-lg">
+                Una comunidad en Richmond donde la adoración, la enseñanza y la comunión
+                te invitan a crecer en fe.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <Link to="/visit" className="btn-primary !rounded-full !px-8 uppercase tracking-[0.14em]">
+                  Planifica Tu Visita
+                </Link>
+                <Link
+                  to="/about"
+                  className="btn-ghost !rounded-full !px-8 uppercase tracking-[0.14em]"
+                >
+                  Conoce Nuestra Historia
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative lg:self-stretch">
+            <div className="mx-auto max-w-2xl lg:-mr-12 lg:ml-auto lg:max-w-none xl:-mr-16 2xl:-mr-20">
+              <div className="grid grid-cols-[0.86fr_1.14fr] gap-3 sm:gap-4 lg:gap-4">
+                <div
+                  className="flex flex-col gap-3 pt-5 transition-transform duration-700 ease-cinematic sm:gap-4 sm:pt-8 lg:gap-4 lg:pt-10"
+                  style={reduceMotion ? undefined : { transform: `translateY(${columnOffsets.left}px)` }}
+                >
+                  {HOME_HERO_MEDIA.leftColumn.map((photo, index) => renderPhotoCard(photo, index))}
+                </div>
+                <div
+                  className="flex flex-col gap-3 transition-transform duration-700 ease-cinematic sm:gap-4 lg:gap-4"
+                  style={reduceMotion ? undefined : { transform: `translateY(${columnOffsets.right}px)` }}
+                >
+                  {HOME_HERO_MEDIA.rightColumn.map((photo, index) => renderPhotoCard(photo, index + 3))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent via-paper/72 to-paper md:h-24" />
+    </section>
+  );
+};
+
+export default HomeHero;

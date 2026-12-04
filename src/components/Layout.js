@@ -72,8 +72,9 @@ const Layout = ({ children }) => {
     setIsMenuOpen((prev) => !prev);
   }, []);
 
-  // Transparent over dark heroes on every page; frost after scroll or when menu is open.
-  const solidNav = isScrolled || isMenuOpen;
+  // Keep the homepage header readable over its light editorial hero, while
+  // retaining the frosted state on scroll or when the mobile menu is open.
+  const solidNav = isScrolled || isMenuOpen || location.pathname === '/';
 
   return (
     <div className="site-shell">
@@ -125,7 +126,7 @@ const Layout = ({ children }) => {
             </Link>
 
             <nav
-              className="hidden items-center gap-1 lg:flex"
+              className="hidden items-center gap-1 xl:flex"
               role="navigation"
               aria-label="Navegación principal"
             >
@@ -164,7 +165,7 @@ const Layout = ({ children }) => {
 
             <button
               type="button"
-              className={`relative z-[80] flex h-11 w-11 items-center justify-center lg:hidden ${
+              className={`relative z-[80] flex h-11 w-11 items-center justify-center xl:hidden ${
                 solidNav ? 'text-ink' : 'text-white'
               }`}
               onClick={toggleMenu}
@@ -196,7 +197,7 @@ const Layout = ({ children }) => {
 
       {/* Mobile overlay menu */}
       <div
-        className={`fixed inset-0 z-[60] lg:hidden transition-all duration-700 ease-cinematic ${
+        className={`fixed inset-0 z-[60] xl:hidden transition-all duration-700 ease-cinematic ${
           isMenuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
         }`}
         aria-hidden={!isMenuOpen}

@@ -1,25 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import OptimizedVideo from './OptimizedVideo';
 import Reveal from './Reveal';
 import Seo from './Seo';
+import HomeHero from './HomeHero';
 import LatestServicesSection from './LatestServicesSection';
 import WorshipMusicSection from './WorshipMusicSection';
 import { CHURCH } from '../config/church';
 
 const HomePage = () => {
-  const [isMobile, setIsMobile] = useState(false);
-  const [heroReady, setHeroReady] = useState(false);
-
-  useEffect(() => {
-    const mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-      navigator.userAgent
-    );
-    setIsMobile(mobile);
-    const timer = setTimeout(() => setHeroReady(true), 60);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <div className="overflow-x-hidden bg-paper">
       <Seo
@@ -29,67 +17,8 @@ const HomePage = () => {
         image="/community.jpg"
       />
 
-      {/* 1. Immersive hero */}
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-ink text-white">
-        <div className="absolute inset-0">
-          <img
-            src="/community.jpg"
-            alt=""
-            className={`h-full w-full object-cover transition-transform duration-[2.4s] ease-cinematic ${
-              heroReady ? 'scale-100' : 'scale-110'
-            }`}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-          {!isMobile && (
-            <div className="absolute inset-0">
-              <OptimizedVideo
-                src="/videos/church-background-optimized.mp4"
-                fallbackSrc="/videos/church-background-compressed.mp4"
-                poster="/community.jpg"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/25" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
-        </div>
-
-        <div className="container-site relative z-10 pb-20 pt-32 md:pb-28 md:pt-40">
-          <div
-            className={`max-w-4xl transition-all duration-1000 ease-cinematic ${
-              heroReady ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-            }`}
-          >
-            <p className="font-display text-4xl italic text-white/90 sm:text-5xl md:text-6xl lg:text-7xl">
-              Obra de Adulam
-            </p>
-            <h1 className="mt-5 font-sans text-display-md font-semibold uppercase tracking-[0.04em] text-white md:mt-6">
-              Encuentra a Dios.
-              <br />
-              Encuentra hogar.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-              Una comunidad en Richmond donde la adoración, la enseñanza y la comunión
-              te invitan a crecer en fe.
-            </p>
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Link to="/visit" className="btn-light uppercase tracking-[0.14em]">
-                Planifica Tu Visita
-              </Link>
-              <Link
-                to="/about"
-                className="btn-secondary text-white uppercase tracking-[0.14em]"
-              >
-                Conoce Nuestra Historia
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-paper" />
-      </section>
+      {/* 1. Homepage hero */}
+      <HomeHero />
 
       {/* 2. Welcome / identity */}
       <section className="relative bg-paper pb-8 pt-6 md:pb-10 md:pt-8">
