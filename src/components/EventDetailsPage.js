@@ -1,16 +1,18 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
+import PageHero from './PageHero';
+import Reveal from './Reveal';
+import Seo from './Seo';
 
 const EVENT_DATA = {
   'visita-apostolica-2025': {
     title: 'Visita Apostólica 2025',
     date1: 'Sábado Julio 26: 6pm',
     date2: 'Domingo Julio 27: 4:30pm',
-    address: '255 16th St. Richmond, CA 94806',
+    address: '255 16th St, Richmond, CA 94801',
     phone: '(415) 827-4473',
     image: '/Orange and Blue Modern Festive Worship Event Instagram Post.jpg',
-    maps: 'https://maps.google.com/?q=255+16th+St,+Richmond,+CA+94806',
+    maps: 'https://maps.google.com/?q=255+16th+St,+Richmond,+CA+94801',
   },
 };
 
@@ -20,91 +22,79 @@ const EventDetailsPage = () => {
 
   if (!event) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
-        <h1 className="text-3xl font-bold text-[#03346E] mb-4">Evento no encontrado</h1>
-        <Link to="/events" className="text-blue-700 underline">Volver a eventos</Link>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center bg-paper px-5 text-center">
+        <Seo title="Evento no encontrado" path={`/events/${slug || ''}`} noindex />
+        <h1 className="display text-display-md">Evento no encontrado</h1>
+        <Link to="/events" className="btn-primary mt-8 uppercase tracking-[0.14em]">
+          Volver a eventos
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 font-sans">
-      <Helmet>
-        <title>{event.title} - Eventos</title>
-        <meta name="description" content={`Detalles del evento: ${event.title}`} />
-        <meta property="og:title" content={`${event.title} - Eventos`} />
-        <meta property="og:description" content={`Detalles del evento: ${event.title}`} />
-        <meta property="og:image" content={event.image} />
-        <meta property="og:url" content={window.location.href} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${event.title} - Eventos`} />
-        <meta name="twitter:description" content={`Detalles del evento: ${event.title}`} />
-        <meta name="twitter:image" content={event.image} />
-      </Helmet>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#021526] via-[#03346E] to-[#1e40af] text-white py-10 relative overflow-hidden">
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h1 className="text-3xl md:text-5xl font-bold mb-3">{event.title}</h1>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-blue-700 mx-auto mb-4"></div>
-          <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed font-light mb-4">
-            ¡Acompáñanos para un tiempo especial de ministración, palabra profética y adoración!
-          </p>
-        </div>
-      </section>
+    <div className="bg-paper">
+      <Seo
+        title={event.title}
+        description={`Detalles del evento ${event.title} en Obra de Adulam. ${event.date1}. ${event.address}.`}
+        path={`/events/${slug}`}
+        image={event.image}
+      />
 
-      {/* Event Details Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white rounded-3xl shadow-2xl p-10 md:p-16 border border-blue-100">
-            <div className="flex flex-col md:flex-row gap-8 items-center mb-10">
-              <img
-                src={event.image}
-                alt={event.title}
-                className="w-full md:w-80 h-60 object-cover rounded-2xl shadow-lg"
-              />
-              <div className="flex-1 text-center md:text-left">
-                <h2 className="text-3xl font-bold text-[#03346E] mb-4">{event.title}</h2>
-                <div className="text-base text-blue-800 font-semibold mb-2">Apostol Andy Zamora</div>
-                <div className="text-base font-semibold text-slate-700 mb-1">Hora de entrada</div>
-                <div className="text-lg text-slate-700 mb-2">{event.date1}</div>
-                <div className="text-lg text-slate-700 mb-2">{event.date2}</div>
-                <div className="text-base text-slate-500 mb-2">{event.address}</div>
-              </div>
+      <PageHero
+        eyebrow="Evento especial"
+        title={event.title}
+        description="Un tiempo especial de ministración, palabra profética y adoración."
+        image={event.image}
+      />
+
+      <section className="container-site py-20 md:py-28">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          <Reveal className="media-zoom relative aspect-[4/3] overflow-hidden lg:col-span-5">
+            <img
+              src={event.image}
+              alt={event.title}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </Reveal>
+
+          <Reveal className="lg:col-span-7" delay={2}>
+            <p className="text-sm uppercase tracking-[0.2em] text-ocean">Apostol Andy Zamora</p>
+            <h2 className="display mt-3 text-display-md">{event.title}</h2>
+            <div className="mt-8 space-y-3 text-lg text-ink/75">
+              <p>{event.date1}</p>
+              <p>{event.date2}</p>
+              <p>{event.address}</p>
+              {event.phone && <p>{event.phone}</p>}
             </div>
-            <div className="text-slate-700 text-lg leading-relaxed mb-8">
-              <p className="mb-4">
-                Prepárate para un fin de semana de bendición, palabra profética y ministración especial con nuestros invitados apostólicos. ¡No te pierdas este tiempo de avivamiento y comunión!
-              </p>
-              <ul className="list-disc pl-6 mb-4">
-                <li>Adoración en vivo</li>
-                <li>Ministerio para toda la familia</li>
-                <li>Entrada gratuita</li>
-              </ul>
-              <p>
-                Para más información llamar al: <a href="tel:4158274473" className="text-blue-700 underline">{event.phone}</a>
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+            <p className="mt-8 max-w-2xl leading-relaxed text-ink/65">
+              Prepárate para un fin de semana de bendición, palabra profética y ministración
+              especial. ¡No te pierdas este tiempo de avivamiento y comunión!
+            </p>
+            <ul className="mt-6 space-y-2 text-ink/70">
+              <li>• Adoración en vivo</li>
+              <li>• Ministerio para toda la familia</li>
+              <li>• Palabra profética y ministración</li>
+            </ul>
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
               <a
                 href={event.maps}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gradient-to-r from-blue-600 to-blue-800 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-blue-900 transition-all duration-300 text-base shadow-lg hover:shadow-xl transform hover:scale-105 border border-blue-700"
+                className="btn-primary uppercase tracking-[0.14em]"
               >
                 Cómo llegar
               </a>
-              <Link
-                to="/events"
-                className="bg-white border-2 border-blue-700 text-blue-700 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 hover:text-blue-800 transition-all duration-300 text-base shadow-lg hover:shadow-xl transform hover:scale-105"
-              >
-                Volver a eventos
+              <Link to="/events" className="btn-ghost uppercase tracking-[0.14em]">
+                Todos los eventos
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>
   );
 };
 
-export default EventDetailsPage; 
+export default EventDetailsPage;

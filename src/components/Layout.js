@@ -1,243 +1,328 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { CHURCH } from '../config/church';
+import MEDIA_CONFIG from '../config/media';
+import ChurchStructuredData from './ChurchStructuredData';
 
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
 
-  const isActive = useCallback((path) => location.pathname === path, [location.pathname]);
+  const isActive = useCallback(
+    (path) => {
+      if (path === '/') return location.pathname === '/';
+      return location.pathname.startsWith(path);
+    },
+    [location.pathname]
+  );
 
-  // Memoize navigation items
-  const navigationItems = useMemo(() => [
-    { path: '/', label: 'INICIO' },
-    { path: '/about', label: 'ACERCA DE' },
-    { path: '/prayer', label: 'ORACIÓN' },
-    { path: '/visit', label: 'VISÍTANOS' },
-    { path: '/donate', label: 'DAR' }
-  ], []);
+  const navigationItems = useMemo(
+    () => [
+      { path: '/', label: 'Inicio' },
+      { path: '/about', label: 'Acerca de' },
+      { path: '/events', label: 'Eventos' },
+      { path: '/prayer', label: 'Oración' },
+      { path: '/visit', label: 'Visítanos' },
+      { path: '/donate', label: 'Dar' },
+    ],
+    []
+  );
 
-  // Optimized scroll handler with throttling
   useEffect(() => {
     let ticking = false;
-    
+
     const handleScroll = () => {
       if (!ticking) {
         requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 20);
+          setIsScrolled(window.scrollY > 24);
           ticking = false;
         });
         ticking = true;
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu when route changes
   useEffect(() => {
     setIsMenuOpen(false);
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMenuOpen]);
+
   const toggleMenu = useCallback(() => {
-    setIsMenuOpen(prev => !prev);
+    setIsMenuOpen((prev) => !prev);
   }, []);
 
+  // Transparent over dark heroes on every page; frost after scroll or when menu is open.
+  const solidNav = isScrolled || isMenuOpen;
+
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled 
-          ? 'bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-200' 
-          : 'bg-gradient-to-r from-[#021526] via-[#021526] to-[#021526]'
-      }`}>
-        <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center py-4">
-            {/* Logo */}
-            <Link to="/" className="group" aria-label="Ir al inicio">
-              <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 overflow-hidden">
-                  <img 
-                    src="/Adulam Logo.jpg" 
-                    alt="Obra de Adulam Logo" 
-                    className="w-12 h-12 object-cover"
-                    loading="eager"
-                  />
-                </div>
-                <div className="flex flex-col">
-                  <span className={`text-xl font-bold transition-colors duration-300 ${
-                    isScrolled ? 'text-slate-900' : 'text-white'
-                  }`}>
-                    Obra de Adulam
-                  </span>
-                  <span className={`text-xs transition-colors duration-300 ${
-                    isScrolled ? 'text-slate-600' : 'text-white'
-                  }`}>
-                    Ministerios Sobre El Final De Los Tiempos
-                  </span>
-                </div>
+    <div className="site-shell">
+      <ChurchStructuredData />
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:inline-block focus:h-auto focus:w-auto focus:overflow-visible focus:whitespace-normal focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brass"
+      >
+        Saltar al contenido principal
+      </a>
+      <header
+        className={`fixed inset-x-0 top-0 z-[70] transition-all duration-500 ease-cinematic ${
+          solidNav
+            ? 'border-b border-ink/5 bg-paper/90 shadow-[0_10px_40px_rgba(2,21,38,0.06)] backdrop-blur-xl'
+            : 'bg-transparent'
+        }`}
+      >
+        <div className="container-site">
+          <div className="flex h-20 items-center justify-between gap-6">
+            <Link
+              to="/"
+              className="group flex items-center gap-3"
+              aria-label="Obra de Adulam — Inicio"
+            >
+              <div className="h-11 w-11 overflow-hidden ring-1 ring-white/20 transition duration-500 group-hover:ring-brass/50">
+                <img
+                  src="/Adulam Logo.jpg"
+                  alt="Obra de Adulam"
+                  className="h-full w-full object-cover"
+                  loading="eager"
+                />
+              </div>
+              <div className="hidden min-[420px]:block leading-tight">
+                <span
+                  className={`block font-display text-xl font-semibold tracking-tight transition-colors duration-500 ${
+                    solidNav ? 'text-ink' : 'text-white'
+                  }`}
+                >
+                  Obra de Adulam
+                </span>
+                <span
+                  className={`block text-[0.65rem] uppercase tracking-[0.18em] transition-colors duration-500 ${
+                    solidNav ? 'text-ink/50' : 'text-white/65'
+                  }`}
+                >
+                  Richmond, CA
+                </span>
               </div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-1" role="navigation" aria-label="Navegación principal">
+            <nav
+              className="hidden items-center gap-1 lg:flex"
+              role="navigation"
+              aria-label="Navegación principal"
+            >
               {navigationItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`relative px-4 py-2 rounded-lg transition-all duration-300 group ${
+                  className={`relative px-3 py-2 font-sans text-[0.78rem] font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
                     isActive(item.path)
-                      ? isScrolled
-                        ? 'bg-[#021526] text-white shadow-lg'
-                        : 'bg-white/20 text-white backdrop-blur-sm'
-                      : isScrolled
-                        ? 'text-slate-700 hover:bg-slate-100'
-                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                      ? solidNav
+                        ? 'text-ocean'
+                        : 'text-white'
+                      : solidNav
+                        ? 'text-ink/60 hover:text-ink'
+                        : 'text-white/70 hover:text-white'
                   }`}
                   aria-current={isActive(item.path) ? 'page' : undefined}
                 >
-                  <div className="flex items-center space-x-2">
-                    <span className="font-medium">{item.label}</span>
-                  </div>
-                  
-                  {/* Active indicator */}
-                  {isActive(item.path) && (
-                    <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 w-1 h-1 rounded-full ${
-                      isScrolled ? 'bg-[#021526]' : 'bg-[#03346E]'
-                    }`}></div>
-                  )}
-                  
-                  {/* Hover effect */}
-                  <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#03346E]/0 via-[#03346E]/10 to-[#03346E]/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  {item.label}
+                  <span
+                    className={`absolute bottom-0 left-3 right-3 h-px origin-left bg-current transition-transform duration-500 ease-cinematic ${
+                      isActive(item.path) ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
                 </Link>
               ))}
+              <Link
+                to="/visit"
+                className={`ml-3 btn ${
+                  solidNav ? 'btn-primary' : 'btn-light'
+                } !px-5 !py-2.5 !text-xs uppercase tracking-[0.14em]`}
+              >
+                Planifica Tu Visita
+              </Link>
             </nav>
 
-            {/* Mobile menu button */}
             <button
-              className={`md:hidden p-2 rounded-lg transition-all duration-300 ${
-                isScrolled 
-                  ? 'text-slate-700 hover:bg-slate-100' 
-                  : 'text-white hover:bg-white/10'
+              type="button"
+              className={`relative z-[80] flex h-11 w-11 items-center justify-center lg:hidden ${
+                solidNav ? 'text-ink' : 'text-white'
               }`}
               onClick={toggleMenu}
               aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={isMenuOpen}
             >
-              <div className="relative w-6 h-6">
-                <span className={`absolute left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                  isMenuOpen ? 'rotate-45 translate-y-2' : '-translate-y-1'
-                }`}></span>
-                <span className={`absolute left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                  isMenuOpen ? 'opacity-0' : 'opacity-100'
-                }`}></span>
-                <span className={`absolute left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                  isMenuOpen ? '-rotate-45 -translate-y-2' : 'translate-y-1'
-                }`}></span>
+              <span className="sr-only">Menú</span>
+              <div className="relative h-4 w-6">
+                <span
+                  className={`absolute left-0 top-0 h-[1.5px] w-6 bg-current transition-all duration-500 ease-cinematic ${
+                    isMenuOpen ? 'translate-y-[7px] rotate-45' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute left-0 top-[7px] h-[1.5px] w-6 bg-current transition-all duration-300 ${
+                    isMenuOpen ? 'opacity-0' : 'opacity-100'
+                  }`}
+                />
+                <span
+                  className={`absolute left-0 top-[14px] h-[1.5px] w-6 bg-current transition-all duration-500 ease-cinematic ${
+                    isMenuOpen ? '-translate-y-[7px] -rotate-45' : ''
+                  }`}
+                />
               </div>
             </button>
-          </div>
-
-          {/* Mobile Navigation */}
-          <div className={`md:hidden overflow-hidden transition-all duration-500 ${
-            isMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-          }`}>
-            <nav className="py-4 border-t border-slate-700/30" role="navigation" aria-label="Navegación móvil">
-              <div className="flex flex-col space-y-2">
-                {navigationItems.map((item, index) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-300 transform hover:scale-105 ${
-                      isActive(item.path)
-                        ? isScrolled
-                          ? 'bg-[#021526] text-white shadow-lg'
-                          : 'bg-white/20 text-white backdrop-blur-sm'
-                        : isScrolled
-                          ? 'text-slate-700 hover:bg-slate-100'
-                          : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                    }`}
-                    onClick={() => setIsMenuOpen(false)}
-                    style={{ animationDelay: `${index * 100}ms` }}
-                    aria-current={isActive(item.path) ? 'page' : undefined}
-                  >
-                    <span className="font-medium">{item.label}</span>
-                    {isActive(item.path) && (
-                      <div className={`ml-auto w-2 h-2 rounded-full ${
-                        isScrolled ? 'bg-[#021526]' : 'bg-[#03346E]'
-                      }`}></div>
-                    )}
-                  </Link>
-                ))}
-              </div>
-            </nav>
           </div>
         </div>
       </header>
 
-      {/* Spacer for fixed header */}
-      <div className="h-20"></div>
+      {/* Mobile overlay menu */}
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden transition-all duration-700 ease-cinematic ${
+          isMenuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+        }`}
+        aria-hidden={!isMenuOpen}
+      >
+        <div
+          className={`absolute inset-0 bg-ink/50 backdrop-blur-sm transition-opacity duration-500 ${
+            isMenuOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setIsMenuOpen(false)}
+        />
+        <div
+          className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-[#FAF9F7] px-8 pb-10 pt-28 shadow-2xl transition-transform duration-700 ease-cinematic ${
+            isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          <nav className="flex flex-1 flex-col gap-2" aria-label="Navegación móvil">
+            {navigationItems.map((item, index) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setIsMenuOpen(false)}
+                className={`border-b border-ink/10 py-4 font-display text-3xl transition-colors ${
+                  isActive(item.path) ? 'text-ocean' : 'text-ink hover:text-ocean'
+                }`}
+                style={{
+                  transitionDelay: isMenuOpen ? `${index * 40}ms` : '0ms',
+                }}
+                aria-current={isActive(item.path) ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <Link
+            to="/visit"
+            onClick={() => setIsMenuOpen(false)}
+            className="btn-primary mt-8 w-full uppercase tracking-[0.14em]"
+          >
+            Planifica Tu Visita
+          </Link>
+          <p className="mt-6 text-sm text-ink/50">
+            Domingos · {CHURCH.serviceTime}<br />
+            {CHURCH.addressShort}
+          </p>
+        </div>
+      </div>
 
-      {/* Main Content */}
-      <main className="flex-grow">
+      <main id="contenido-principal" className="flex-grow" tabIndex={-1}>
         {children}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-[#021526] text-white">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Church Info */}
-            <div className="md:col-span-2">
-              <h3 className="text-2xl font-bold mb-4 text-[#03346E]">Obra de Adulam</h3>
-              <p className="text-slate-300 mb-4">
-                4 Marina Way,<br />
-                Richmond, CA, 94806,<br />
-                Estados Unidos
+      <footer className="relative overflow-hidden bg-ink text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(3,52,110,0.45),transparent_55%)]" />
+        <div className="container-site relative z-10 py-16 md:py-20">
+          <div className="grid gap-12 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <p className="font-display text-4xl text-white">Obra de Adulam</p>
+              <p className="mt-4 max-w-sm text-white/65 leading-relaxed">
+                Ministerios Sobre El Final De Los Tiempos. Una comunidad llamada a enseñar
+                y ejercer el sacerdocio de Dios.
               </p>
-              <p className="text-slate-300">Horarios: Servicios Dominicales 3:00 PM</p>
+              <div className="mt-8 flex flex-wrap gap-5 text-sm">
+                <a
+                  href={MEDIA_CONFIG.youtube.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline text-white/70 hover:text-white"
+                >
+                  YouTube
+                </a>
+                <a
+                  href="https://www.facebook.com/profile.php?id=100093414965081"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline text-white/70 hover:text-white"
+                >
+                  Facebook
+                </a>
+                <a
+                  href="https://www.instagram.com/obradeadulam/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline text-white/70 hover:text-white"
+                >
+                  Instagram
+                </a>
+              </div>
             </div>
 
-            {/* Quick Links */}
-            <div>
-              <h4 className="text-lg font-semibold mb-4 text-[#03346E]">Enlaces Rápidos</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link to="/" className="text-slate-300 hover:text-[#03346E] transition duration-300">
-                    Inicio
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about" className="text-slate-300 hover:text-[#03346E] transition duration-300">
-                    Acerca de
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/prayer" className="text-slate-300 hover:text-[#03346E] transition duration-300">
-                    Peticiones de Oración
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/visit" className="text-slate-300 hover:text-[#03346E] transition duration-300">
-                    Visítanos
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/donate" className="text-slate-300 hover:text-[#03346E] transition duration-300">
-                    Dar
-                  </Link>
-                </li>
+            <div className="md:col-span-3">
+              <p className="eyebrow text-brass-soft">Explorar</p>
+              <ul className="mt-5 space-y-3">
+                {navigationItems.map((item) => (
+                  <li key={item.path}>
+                    <Link
+                      to={item.path}
+                      className="text-white/70 transition hover:text-white"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
-
+            <div className="md:col-span-4">
+              <p className="eyebrow text-brass-soft">Visítanos</p>
+              <p className="mt-5 text-white/80 leading-relaxed">
+                {CHURCH.addressLines[0]}<br />
+                {CHURCH.addressLines[1]}<br />
+                {CHURCH.addressLines[2]}
+              </p>
+              <p className="mt-4 text-white/80">{CHURCH.serviceLabel}</p>
+              <a
+                href={`mailto:${CHURCH.email}`}
+                className="mt-4 inline-block link-underline text-white/70 hover:text-white"
+              >
+                {CHURCH.email}
+              </a>
+            </div>
           </div>
 
-          {/* Bottom Footer */}
-          <div className="border-t border-slate-700 mt-8 pt-8 text-center">
-            <p className="text-slate-400">
-              Copyright 2025 Obra de Adulam. Todos los derechos reservados.
+          <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} Obra de Adulam. Todos los derechos reservados.</p>
+            <p className="font-display text-base italic text-white/55">
+              Encuentra a Dios. Encuentra comunidad. Crece en fe.
             </p>
           </div>
         </div>
@@ -246,4 +331,4 @@ const Layout = ({ children }) => {
   );
 };
 
-export default React.memo(Layout); 
+export default React.memo(Layout);

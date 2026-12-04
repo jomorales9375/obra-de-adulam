@@ -7,6 +7,8 @@
     "@stripe/react-stripe-js": "^3.7.0",
     "@stripe/stripe-js": "^7.4.0",
     "cra-template-pwa": "2.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-helmet": "^6.1.0",
@@ -17,7 +19,10 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "server": "node server/index.js",
+    "dev": "concurrently -k \"npm run server\" \"PORT=3847 BROWSER=none HOST=127.0.0.1 npm start\"",
     "build": "react-scripts build",
+    "prebuild": "node scripts/update-sitemap.js",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "update-sitemap": "node scripts/update-sitemap.js"
@@ -43,6 +48,8 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.10",
     "autoprefixer": "^10.4.21",
+    "concurrently": "^9.2.5",
+    "http-proxy-middleware": "^2.0.12",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17"
   }
