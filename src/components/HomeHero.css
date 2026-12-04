@@ -1,0 +1,44 @@
+.home-hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 900ms ease;
+
+  /* Warm ivory base + soft editorial lighting */
+  background:
+    radial-gradient(1100px 520px at 16% 22%, rgba(176, 141, 87, 0.16), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(900px 520px at 76% 20%, rgba(3, 52, 110, 0.1), rgba(255, 255, 255, 0) 56%),
+    radial-gradient(820px 520px at 60% 55%, rgba(3, 52, 110, 0.05), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 249, 247, 0.92) 40%, rgba(247, 243, 236, 1) 100%);
+}
+
+.home-hero-bg.is-ready {
+  opacity: 1;
+}
+
+.home-hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 380px at 52% 28%, rgba(3, 52, 110, 0.06), rgba(255, 255, 255, 0) 58%),
+    radial-gradient(650px 280px at 28% 64%, rgba(176, 141, 87, 0.08), rgba(255, 255, 255, 0) 62%);
+  transform: translate3d(var(--hero-bg-tx, 0px), var(--hero-bg-ty, 0px), 0);
+  transition: transform 600ms ease;
+}
+
+.home-hero-bg::after {
+  /* Subtle paper texture — lightweight SVG noise, no blur overlays */
+  content: '';
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  opacity: 0.065;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  transform: translate3d(calc(var(--hero-bg-tx, 0px) * -0.35), calc(var(--hero-bg-ty, 0px) * -0.35), 0);
+}
+
