@@ -14,7 +14,7 @@ import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 clientsClaim();
 
 // Cache version for busting - increment this when deploying major updates
-const CACHE_VERSION = 'v1.6.0';
+const CACHE_VERSION = 'v1.6.1';
 const CACHE_NAMES = {
   images: `images-${CACHE_VERSION}`,
   videos: `videos-${CACHE_VERSION}`,
@@ -123,15 +123,20 @@ registerRoute(
   })
 );
 
-// Cache API calls with StaleWhileRevalidate for fresh data
+// Cache API calls with StaleWhileRevalidate for fresh data.
+// Only cache real JSON — never HTML SPA fallbacks that can slip through during deploys.
 registerRoute(
   ({ url }) => url.pathname.startsWith('/api/'),
   new StaleWhileRevalidate({
     cacheName: CACHE_NAMES.api,
     plugins: [
-      new CacheableResponsePlugin({
-        statuses: [0, 200],
-      }),
+      {
+        cacheWillUpdate: async ({ response }) => {
+          if (!response || response.status !== 200) return null;
+          const ct = response.headers.get('content-type') || '';
+          return ct.includes('application/json') ? response : null;
+        },
+      },
       new ExpirationPlugin({
         maxEntries: 50,
         maxAgeSeconds: 5 * 60, // 5 minutes

@@ -46,17 +46,33 @@ Branch `cursor/backup-production-20251203-ae10` pins the current live `main` com
 3. Domain / DNS stay unchanged.
 4. If anything is wrong: redeploy the backup branch commit, or revert the merge on `main`.
 
+## Production release (2026-12-04)
+
+- Approved redesign merged to `main` and published on existing Netlify site `obra-de-adulam`.
+- Live URL unchanged: `https://obradeadulam.com` (custom domain preserved; DNS not modified).
+- Backup branch preserved: `cursor/backup-production-20251203-ae10` @ `a4044c0`.
+- Env vars preserved (names only): `REACT_APP_EMAILJS_*`, `YOUTUBE_*`.
+- Post-merge fix: `public/_redirects` places forced `/api/media/*` proxies **before** the SPA catch-all so git-triggered builds keep YouTube feeds on the church domain.
+
 ## Rollback
 
+**Preferred (Netlify UI, no git force-push):**  
+Site → Deploys → open a known-good production deploy → **Publish deploy**.
+
+**From backup branch tip (`a4044c0`):**
+
 ```bash
-# From a machine with repo access — reset production to the backup tip
-# (prefer Netlify "Publish deploy" of the backup commit if available)
+# Option A — Netlify CLI (keeps git history; republishes backup build)
+git checkout cursor/backup-production-20251203-ae10
+netlify deploy --prod --dir=build   # after npm ci && npm run build
+
+# Option B — restore main to backup tip (destructive; only if intentional)
 git checkout main
 git reset --hard cursor/backup-production-20251203-ae10
-git push --force-with-lease origin main   # only if you intentionally roll back
+git push --force-with-lease origin main
 ```
 
-Prefer using the Netlify UI “Deploys” list to republish the last known-good production deploy when possible (no force-push required).
+After any rollback, confirm `/api/media/services` and `/api/media/worship` return JSON (not HTML).
 
 ## Do not
 
