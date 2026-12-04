@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import HOME_HERO_MEDIA from '../config/homeHeroMedia';
+import './HomeHero.css';
 
 const HomeHero = () => {
   const [ready, setReady] = useState(false);
@@ -45,6 +46,14 @@ const HomeHero = () => {
     };
   }, [reduceMotion, scrollY]);
 
+  const heroBgShift = useMemo(() => {
+    if (reduceMotion) return { tx: 0, ty: 0 };
+    return {
+      tx: Math.max(-10, Math.min(10, scrollY * -0.01)),
+      ty: Math.max(-10, Math.min(10, scrollY * 0.012)),
+    };
+  }, [reduceMotion, scrollY]);
+
   const renderPhotoCard = (photo, index) => (
     <figure
       key={photo.id}
@@ -73,7 +82,17 @@ const HomeHero = () => {
 
   return (
     <section className="relative overflow-hidden bg-paper text-ink">
-      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/62 via-ink/18 to-transparent lg:h-24 lg:from-ink/40 lg:via-ink/6" />
+      <div
+        className={`home-hero-bg ${ready || reduceMotion ? 'is-ready' : ''}`}
+        aria-hidden="true"
+        style={{
+          // CSS vars consumed by HomeHero.css for subtle parallax of the background layers.
+          '--hero-bg-tx': `${heroBgShift.tx}px`,
+          '--hero-bg-ty': `${heroBgShift.ty}px`,
+        }}
+      />
+
+      <div className="absolute inset-x-0 top-0 z-[1] h-28 bg-gradient-to-b from-ink/62 via-ink/18 to-transparent lg:h-24 lg:from-ink/40 lg:via-ink/6" />
       <div className="container-site relative z-10">
         <div className="grid items-center gap-8 pb-6 pt-28 md:gap-10 md:pb-10 md:pt-32 lg:min-h-[calc(100svh-1rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-10 lg:pb-8 lg:pt-24 xl:max-h-[54rem] xl:gap-14 xl:pb-10">
           <div className="flex items-center lg:min-h-[34rem] xl:min-h-[38rem]">
@@ -126,7 +145,7 @@ const HomeHero = () => {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent via-paper/72 to-paper md:h-24" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-20 bg-gradient-to-b from-transparent via-paper/66 to-paper md:h-24" />
     </section>
   );
 };
