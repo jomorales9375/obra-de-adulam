@@ -4,15 +4,6 @@ const {
   getWorshipMedia,
 } = require('../../server/youtubeService');
 
-const ALLOWED_ORIGINS = new Set([
-  'https://obradeadulam.org',
-  'https://www.obradeadulam.org',
-  'http://127.0.0.1:3847',
-  'http://localhost:3847',
-  'http://127.0.0.1:3000',
-  'http://localhost:3000',
-]);
-
 function getConfig() {
   return {
     ...DEFAULT_CONFIG,
@@ -24,17 +15,39 @@ function getConfig() {
   };
 }
 
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  try {
+    const url = new URL(origin);
+    if (url.hostname === 'obradeadulam.org' || url.hostname === 'www.obradeadulam.org') {
+      return true;
+    }
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      return true;
+    }
+    // Netlify Deploy Previews / branch deploys / primary site subdomain
+    if (url.hostname.endsWith('.netlify.app')) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 function corsHeaders(event) {
   const origin = event.headers?.origin || event.headers?.Origin || '';
-  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://obradeadulam.org';
-  return {
-    'Access-Control-Allow-Origin': allowOrigin,
+  const headers = {
     'Access-Control-Allow-Methods': 'GET,OPTIONS',
     'Access-Control-Allow-Headers': 'Accept, Content-Type',
     'Content-Type': 'application/json',
     'Cache-Control': 'public, max-age=60, s-maxage=120',
     Vary: 'Origin',
   };
+  if (isAllowedOrigin(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
 }
 
 exports.handler = async (event) => {
@@ -55,14 +68,27 @@ exports.handler = async (event) => {
   try {
     const path = event.path || '';
     const config = getConfig();
+    const qs = event.queryStringParameters || {};
 
-    if (path.endsWith('/worship') || event.queryStringParameters?.type === 'worship') {
+    if (qs.health === '1') {
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          ok: true,
+          youtubeConfigured: Boolean(process.env.YOUTUBE_API_KEY),
+          channelConfigured: Boolean(config.channelId),
+          worshipPlaylistConfigured: Boolean(config.worshipPlaylistId),
+        }),
+      };
+    }
+
+    if (path.endsWith('/worship') || qs.type === 'worship') {
       const data = await getWorshipMedia(config);
       return { statusCode: 200, headers, body: JSON.stringify(data) };
     }
 
     const data = await getServicesMedia(config);
-    // Live status should refresh more often at the CDN edge when a stream is active.
     if (data?.live) {
       headers['Cache-Control'] = 'public, max-age=30, s-maxage=45';
     }

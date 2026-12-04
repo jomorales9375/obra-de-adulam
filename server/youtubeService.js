@@ -1,11 +1,23 @@
 const fs = require('fs');
 const path = require('path');
 
-const CACHE_DIR = path.join(__dirname, '.cache');
-const SERVICES_TTL_MS = 45 * 60 * 1000; // completed livestreams
+// Netlify Functions / Lambda only allow durable writes under /tmp.
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.LAMBDA_TASK_ROOT
+);
+const CACHE_DIR = IS_SERVERLESS
+  ? path.join('/tmp', 'obra-de-adulam-youtube-cache')
+  : path.join(__dirname, '.cache');
+
+const SERVICES_TTL_MS = 45 * 60 * 1000;
 const WORSHIP_TTL_MS = 45 * 60 * 1000;
-const LIVE_TTL_MS = 3 * 60 * 1000; // live status checked more often
+const LIVE_TTL_MS = 3 * 60 * 1000;
 const YT_API = 'https://www.googleapis.com/youtube/v3';
+
+// In-memory layer survives warm Netlify invocations even if disk is flaky.
+const memoryCache = new Map();
 
 const DEFAULT_CONFIG = {
   channelId: 'UCsSFBZIYnIClYMP0ENOb4Ug',
@@ -26,11 +38,17 @@ function cachePath(key) {
 }
 
 function readCache(key, ttlMs) {
+  const mem = memoryCache.get(key);
+  if (mem && Date.now() - mem.cachedAt <= ttlMs) {
+    return { data: mem.data, cachedAt: mem.cachedAt, fresh: true };
+  }
+
   try {
     ensureCacheDir();
     const file = cachePath(key);
     if (!fs.existsSync(file)) return null;
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    memoryCache.set(key, parsed);
     if (Date.now() - parsed.cachedAt > ttlMs) return null;
     return { data: parsed.data, cachedAt: parsed.cachedAt, fresh: true };
   } catch {
@@ -39,11 +57,17 @@ function readCache(key, ttlMs) {
 }
 
 function readStaleCache(key) {
+  const mem = memoryCache.get(key);
+  if (mem?.data) {
+    return { data: mem.data, cachedAt: mem.cachedAt, fresh: false };
+  }
+
   try {
     ensureCacheDir();
     const file = cachePath(key);
     if (!fs.existsSync(file)) return null;
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    memoryCache.set(key, parsed);
     return { data: parsed.data, cachedAt: parsed.cachedAt, fresh: false };
   } catch {
     return null;
@@ -51,15 +75,13 @@ function readStaleCache(key) {
 }
 
 function writeCache(key, data) {
+  const payload = { cachedAt: Date.now(), data };
+  memoryCache.set(key, payload);
   try {
     ensureCacheDir();
-    fs.writeFileSync(
-      cachePath(key),
-      JSON.stringify({ cachedAt: Date.now(), data }, null, 2),
-      'utf8'
-    );
+    fs.writeFileSync(cachePath(key), JSON.stringify(payload), 'utf8');
   } catch {
-    // Ignore cache write failures.
+    // Disk may be unavailable; memory cache still helps warm invokes.
   }
 }
 
@@ -78,6 +100,18 @@ function parseDurationSeconds(isoDuration) {
   return hours * 3600 + minutes * 60 + seconds;
 }
 
+/** Highest-quality YouTube thumbnail URL for a video id. */
+function youtubeThumbnailUrl(videoId, thumbs = {}) {
+  if (thumbs.maxres?.url) return thumbs.maxres.url;
+  if (thumbs.standard?.url) return thumbs.standard.url;
+  if (thumbs.high?.url) return thumbs.high.url;
+  if (thumbs.medium?.url) return thumbs.medium.url;
+  if (thumbs.default?.url) return thumbs.default.url;
+  if (!videoId) return '';
+  // Prefer hqdefault when the API omitted sizes — maxresdefault often 404s/placeholder.
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}
+
 function mapVideo(item) {
   const snippet = item.snippet || {};
   const thumbs = snippet.thumbnails || {};
@@ -93,13 +127,7 @@ function mapVideo(item) {
     title: snippet.title || 'Sin título',
     description: snippet.description || '',
     publishedAt: snippet.publishedAt || snippet.publishTime || null,
-    thumbnail:
-      thumbs.maxres?.url ||
-      thumbs.standard?.url ||
-      thumbs.high?.url ||
-      thumbs.medium?.url ||
-      thumbs.default?.url ||
-      '',
+    thumbnail: youtubeThumbnailUrl(videoId, thumbs),
     url: videoId ? `https://www.youtube.com/watch?v=${videoId}` : '',
     embedUrl: videoId ? `https://www.youtube.com/embed/${videoId}` : '',
     durationSeconds: parseDurationSeconds(item.contentDetails?.duration),
@@ -120,86 +148,26 @@ function isShort(video) {
 function isCompletedLivestream(video) {
   if (!video?.id) return false;
   if (isShort(video)) return false;
-  // Completed broadcasts expose an end time in liveStreamingDetails.
   if (video.actualEndTime) return true;
   return false;
 }
 
-function fallbackServices() {
+function emptyServices(reason) {
   return {
-    source: 'fallback',
+    source: 'empty',
     live: null,
-    videos: [
-      {
-        id: 'sample-service-1',
-        title: 'Servicio Dominical — Muestra',
-        description:
-          'Conecta tu canal de YouTube para mostrar automáticamente los livestreams más recientes.',
-        publishedAt: new Date().toISOString(),
-        thumbnail: '/service.jpg',
-        url: DEFAULT_CONFIG.channelUrl,
-        embedUrl: '',
-        isSample: true,
-      },
-      {
-        id: 'sample-service-2',
-        title: 'Enseñanza reciente — Muestra',
-        description: 'Los servicios en vivo grabados aparecerán aquí una vez configurada la API.',
-        publishedAt: new Date(Date.now() - 86400000 * 7).toISOString(),
-        thumbnail: '/teaching.jpg',
-        url: DEFAULT_CONFIG.channelUrl,
-        embedUrl: '',
-        isSample: true,
-      },
-      {
-        id: 'sample-service-3',
-        title: 'Comunión en vivo — Muestra',
-        description: 'Mientras tanto, puedes visitar nuestro canal de YouTube.',
-        publishedAt: new Date(Date.now() - 86400000 * 14).toISOString(),
-        thumbnail: '/community.jpg',
-        url: DEFAULT_CONFIG.channelUrl,
-        embedUrl: '',
-        isSample: true,
-      },
-    ],
+    videos: [],
+    cache: 'miss',
+    reason: reason || 'unavailable',
   };
 }
 
-function fallbackWorship() {
+function emptyWorship(reason) {
   return {
-    source: 'fallback',
-    videos: [
-      {
-        id: 'sample-worship-1',
-        title: 'Adoración — Muestra 1',
-        description: 'La playlist de adoración se sincronizará automáticamente.',
-        publishedAt: new Date().toISOString(),
-        thumbnail: '/Servicio.jpg',
-        url: DEFAULT_CONFIG.channelUrl,
-        embedUrl: '',
-        isSample: true,
-      },
-      {
-        id: 'sample-worship-2',
-        title: 'Adoración — Muestra 2',
-        description: 'Covers y música original aparecerán en este carrusel.',
-        publishedAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-        thumbnail: '/Comunidad.jpg',
-        url: DEFAULT_CONFIG.channelUrl,
-        embedUrl: '',
-        isSample: true,
-      },
-      {
-        id: 'sample-worship-3',
-        title: 'Adoración — Muestra 3',
-        description: 'Reproduce sin salir del sitio cuando la API esté activa.',
-        publishedAt: new Date(Date.now() - 86400000 * 10).toISOString(),
-        thumbnail: '/Enseñanza.jpg',
-        url: DEFAULT_CONFIG.channelUrl,
-        embedUrl: '',
-        isSample: true,
-      },
-    ],
+    source: 'empty',
+    videos: [],
+    cache: 'miss',
+    reason: reason || 'unavailable',
   };
 }
 
@@ -275,7 +243,6 @@ async function getVideosByIds(apiKey, ids) {
 
 async function getCompletedLivestreams(apiKey, config, limit = 3) {
   const playlistId = config.servicesPlaylistId || uploadsPlaylistId(config.channelId);
-  // Pull a wider window of recent uploads, then keep only completed livestreams.
   const ids = await getPlaylistVideoIds(apiKey, playlistId, 30);
   const details = await getVideosByIds(apiKey, ids);
 
@@ -287,7 +254,10 @@ async function getCompletedLivestreams(apiKey, config, limit = 3) {
       return bTime - aTime;
     })
     .slice(0, limit)
-    .map(({ durationSeconds, liveBroadcastContent, actualStartTime, actualEndTime, ...publicVideo }) => publicVideo);
+    .map(
+      ({ durationSeconds, liveBroadcastContent, actualStartTime, actualEndTime, ...publicVideo }) =>
+        publicVideo
+    );
 }
 
 async function getPlaylistVideos(apiKey, playlistId, maxResults = 8) {
@@ -295,7 +265,10 @@ async function getPlaylistVideos(apiKey, playlistId, maxResults = 8) {
   const details = await getVideosByIds(apiKey, ids);
   return details
     .filter((video) => video.id && video.title !== 'Private video' && video.title !== 'Deleted video')
-    .map(({ durationSeconds, liveBroadcastContent, actualStartTime, actualEndTime, ...publicVideo }) => publicVideo);
+    .map(
+      ({ durationSeconds, liveBroadcastContent, actualStartTime, actualEndTime, ...publicVideo }) =>
+        publicVideo
+    );
 }
 
 async function resolveLive(apiKey, channelId) {
@@ -317,13 +290,28 @@ async function resolveLive(apiKey, channelId) {
   }
 }
 
+function hasRealVideos(payload) {
+  const videos = payload?.videos || [];
+  return (
+    videos.length > 0 &&
+    videos.every(
+      (video) =>
+        video?.id &&
+        !String(video.id).startsWith('sample') &&
+        !video.isSample &&
+        typeof video.thumbnail === 'string' &&
+        /^https:\/\/(i\.ytimg\.com|img\.youtube\.com)\//.test(video.thumbnail)
+    )
+  );
+}
+
 async function getServicesMedia(config = DEFAULT_CONFIG) {
   const apiKey = process.env.YOUTUBE_API_KEY;
   const videosCached = readCache('services-videos', SERVICES_TTL_MS);
 
   if (!apiKey) {
     const stale = readStaleCache('services-videos');
-    if (stale?.data?.videos?.length) {
+    if (hasRealVideos(stale?.data)) {
       return {
         source: 'cache-stale',
         live: null,
@@ -332,7 +320,7 @@ async function getServicesMedia(config = DEFAULT_CONFIG) {
         reason: 'missing_api_key',
       };
     }
-    return { ...fallbackServices(), cache: 'miss', reason: 'missing_api_key' };
+    return emptyServices('missing_api_key');
   }
 
   let videosPayload = videosCached?.data || null;
@@ -346,11 +334,11 @@ async function getServicesMedia(config = DEFAULT_CONFIG) {
       videosCacheState = 'miss';
     } catch (error) {
       const stale = readStaleCache('services-videos');
-      if (stale?.data?.videos?.length) {
+      if (hasRealVideos(stale?.data)) {
         videosPayload = stale.data;
         videosCacheState = 'stale';
       } else {
-        return { ...fallbackServices(), reason: error.message };
+        return emptyServices(error.message);
       }
     }
   }
@@ -370,14 +358,14 @@ async function getServicesMedia(config = DEFAULT_CONFIG) {
 
 async function getWorshipMedia(config = DEFAULT_CONFIG) {
   const cached = readCache('worship', WORSHIP_TTL_MS);
-  if (cached) {
+  if (cached && hasRealVideos(cached.data)) {
     return { ...cached.data, source: 'youtube', cache: 'hit' };
   }
 
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey || !config.worshipPlaylistId) {
     const stale = readStaleCache('worship');
-    if (stale?.data?.videos?.length) {
+    if (hasRealVideos(stale?.data)) {
       return {
         ...stale.data,
         source: 'cache-stale',
@@ -385,11 +373,7 @@ async function getWorshipMedia(config = DEFAULT_CONFIG) {
         reason: !apiKey ? 'missing_api_key' : 'missing_worship_playlist',
       };
     }
-    return {
-      ...fallbackWorship(),
-      cache: 'miss',
-      reason: !apiKey ? 'missing_api_key' : 'missing_worship_playlist',
-    };
+    return emptyWorship(!apiKey ? 'missing_api_key' : 'missing_worship_playlist');
   }
 
   try {
@@ -399,7 +383,7 @@ async function getWorshipMedia(config = DEFAULT_CONFIG) {
     return { ...payload, source: 'youtube', cache: 'miss' };
   } catch (error) {
     const stale = readStaleCache('worship');
-    if (stale?.data?.videos?.length) {
+    if (hasRealVideos(stale?.data)) {
       return {
         ...stale.data,
         source: 'cache-stale',
@@ -407,7 +391,7 @@ async function getWorshipMedia(config = DEFAULT_CONFIG) {
         error: error.message,
       };
     }
-    return { ...fallbackWorship(), reason: error.message };
+    return emptyWorship(error.message);
   }
 }
 
@@ -415,6 +399,7 @@ module.exports = {
   DEFAULT_CONFIG,
   getServicesMedia,
   getWorshipMedia,
-  fallbackServices,
-  fallbackWorship,
+  youtubeThumbnailUrl,
+  emptyServices,
+  emptyWorship,
 };

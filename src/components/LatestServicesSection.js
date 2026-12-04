@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import Reveal from './Reveal';
 import VideoModal from './VideoModal';
+import YouTubeThumbnail from './YouTubeThumbnail';
 import useMediaFeed from '../hooks/useMediaFeed';
 import MEDIA_CONFIG from '../config/media';
 
@@ -21,37 +22,6 @@ const PlayGlyph = () => (
   </span>
 );
 
-const CLIENT_FALLBACK = {
-  source: 'fallback',
-  live: null,
-  videos: [
-    {
-      id: 'sample-service-1',
-      title: 'Servicio Dominical — Muestra',
-      publishedAt: new Date().toISOString(),
-      thumbnail: '/service.jpg',
-      url: MEDIA_CONFIG.youtube.channelUrl,
-      embedUrl: '',
-    },
-    {
-      id: 'sample-service-2',
-      title: 'Enseñanza reciente — Muestra',
-      publishedAt: new Date(Date.now() - 86400000 * 7).toISOString(),
-      thumbnail: '/teaching.jpg',
-      url: MEDIA_CONFIG.youtube.channelUrl,
-      embedUrl: '',
-    },
-    {
-      id: 'sample-service-3',
-      title: 'Comunión en vivo — Muestra',
-      publishedAt: new Date(Date.now() - 86400000 * 14).toISOString(),
-      thumbnail: '/community.jpg',
-      url: MEDIA_CONFIG.youtube.channelUrl,
-      embedUrl: '',
-    },
-  ],
-};
-
 const ServiceCard = ({ video, featured = false, onPlay }) => (
   <button
     type="button"
@@ -60,7 +30,7 @@ const ServiceCard = ({ video, featured = false, onPlay }) => (
     aria-label={`Reproducir: ${video.title}`}
   >
     <div className="video-card-thumb">
-      <img src={video.thumbnail} alt="" loading="lazy" decoding="async" />
+      <YouTubeThumbnail videoId={video.id} src={video.thumbnail} />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/15 to-transparent" />
       <div className="absolute inset-0 flex items-center justify-center">
         <PlayGlyph />
@@ -84,12 +54,17 @@ const LatestServicesSection = () => {
   const { data, status } = useMediaFeed('/api/media/services');
   const [activeVideo, setActiveVideo] = useState(null);
 
-  const feed = data || (status === 'error' ? CLIENT_FALLBACK : null);
+  const feed = data;
   const live = feed?.live || null;
-  const videos = useMemo(() => (feed?.videos || []).slice(0, 3), [feed]);
+  const videos = useMemo(
+    () =>
+      (feed?.videos || [])
+        .filter((video) => video?.id && !String(video.id).startsWith('sample') && !video.isSample)
+        .slice(0, 3),
+    [feed]
+  );
   const isLoading = status === 'loading' && !feed;
-  const showingFallback =
-    status === 'fallback' || status === 'error' || feed?.source === 'fallback';
+  const showingStale = feed?.source === 'cache-stale';
 
   return (
     <section className="relative overflow-hidden bg-ink text-white">
@@ -164,10 +139,10 @@ const LatestServicesSection = () => {
           </div>
         )}
 
-        {showingFallback && (
+        {showingStale && videos.length > 0 && (
           <p className="mt-8 text-sm text-white/45">
-            Mostrando contenido de respaldo. Los livestreams se actualizarán automáticamente
-            cuando YouTube esté disponible.
+            Mostrando los últimos videos recuperados. Se actualizarán automáticamente cuando
+            YouTube esté disponible.
           </p>
         )}
       </div>

@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Reveal from './Reveal';
 import VideoModal from './VideoModal';
+import YouTubeThumbnail from './YouTubeThumbnail';
 import useMediaFeed from '../hooks/useMediaFeed';
 import MEDIA_CONFIG from '../config/media';
 
@@ -12,43 +13,20 @@ const PlayGlyph = () => (
   </span>
 );
 
-const CLIENT_FALLBACK = {
-  source: 'fallback',
-  videos: [
-    {
-      id: 'sample-worship-1',
-      title: 'Adoración — Muestra 1',
-      publishedAt: new Date().toISOString(),
-      thumbnail: '/Servicio.jpg',
-      url: MEDIA_CONFIG.youtube.channelUrl,
-      embedUrl: '',
-    },
-    {
-      id: 'sample-worship-2',
-      title: 'Adoración — Muestra 2',
-      publishedAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-      thumbnail: '/Comunidad.jpg',
-      url: MEDIA_CONFIG.youtube.channelUrl,
-      embedUrl: '',
-    },
-    {
-      id: 'sample-worship-3',
-      title: 'Adoración — Muestra 3',
-      publishedAt: new Date(Date.now() - 86400000 * 10).toISOString(),
-      thumbnail: '/Enseñanza.jpg',
-      url: MEDIA_CONFIG.youtube.channelUrl,
-      embedUrl: '',
-    },
-  ],
-};
-
 const WorshipMusicSection = () => {
   const { data, status } = useMediaFeed('/api/media/worship');
   const [activeVideo, setActiveVideo] = useState(null);
   const scrollerRef = useRef(null);
-  const feed = data || (status === 'error' ? CLIENT_FALLBACK : null);
-  const videos = feed?.videos || [];
+  const feed = data;
+  const videos = useMemo(
+    () =>
+      (feed?.videos || []).filter(
+        (video) => video?.id && !String(video.id).startsWith('sample') && !video.isSample
+      ),
+    [feed]
+  );
   const isLoading = status === 'loading' && !feed;
+  const showingStale = feed?.source === 'cache-stale';
 
   const scrollBy = (direction) => {
     const node = scrollerRef.current;
@@ -152,6 +130,23 @@ const WorshipMusicSection = () => {
                 </div>
               ))}
 
+            {!isLoading && videos.length === 0 && (
+              <div className="w-full max-w-xl border border-ink/10 bg-white/70 p-6">
+                <p className="font-display text-2xl text-ink">Videos de adoración próximamente</p>
+                <p className="mt-2 text-ink/60">
+                  La playlist se sincronizará automáticamente cuando YouTube esté disponible.
+                </p>
+                <a
+                  href={MEDIA_CONFIG.youtube.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline mt-4 inline-flex text-ocean"
+                >
+                  Ver canal de YouTube
+                </a>
+              </div>
+            )}
+
             {!isLoading &&
               videos.map((video) => (
                 <button
@@ -162,7 +157,7 @@ const WorshipMusicSection = () => {
                   aria-label={`Reproducir: ${video.title}`}
                 >
                   <div className="video-card-thumb bg-white shadow-[0_12px_30px_rgba(2,21,38,0.06)]">
-                    <img src={video.thumbnail} alt="" loading="lazy" decoding="async" />
+                    <YouTubeThumbnail videoId={video.id} src={video.thumbnail} />
                     <div className="absolute inset-0 flex items-center justify-center bg-ink/20 transition group-hover:bg-ink/30">
                       <PlayGlyph />
                     </div>
@@ -184,10 +179,10 @@ const WorshipMusicSection = () => {
           </div>
         </div>
 
-        {(status === 'fallback' || status === 'error' || feed?.source === 'fallback') && (
+        {showingStale && videos.length > 0 && (
           <p className="mt-6 text-sm text-ink/45">
-            Carrusel en modo de respaldo. Los videos de adoración se actualizarán
-            automáticamente cuando YouTube esté disponible.
+            Mostrando los últimos videos recuperados. Se actualizarán automáticamente cuando
+            YouTube esté disponible.
           </p>
         )}
       </div>
