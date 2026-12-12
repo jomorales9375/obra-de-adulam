@@ -455,7 +455,9 @@ async function getServicesMedia(config = DEFAULT_CONFIG) {
 
 async function getTestimonialsMedia(config = DEFAULT_CONFIG) {
   const playlistId = normalizePlaylistId(
-    config.testimonialsPlaylistId || process.env.YOUTUBE_TESTIMONIALS_PLAYLIST_ID
+    config.testimonialsPlaylistId ||
+      process.env.YOUTUBE_TESTIMONIALS_PLAYLIST_ID ||
+      'PLPL5QAeKKkJQ'
   );
   if (!playlistId) {
     return emptyTestimonials('missing_testimonials_playlist', false);
