@@ -1152,6 +1152,48 @@
   margin-top: 1.3rem;
 }
 
+.aan-close-ask {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  max-width: 38rem;
+}
+
+.aan-close-ask h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.55rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.15;
+  color: white;
+}
+
+.aan-close-ask p {
+  margin: 0.55rem 0 0;
+  max-width: 36rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.aan-close .aan-ask-button {
+  border-color: rgba(255, 255, 255, 0.38);
+  color: white;
+}
+
+.aan-close .aan-ask-button:hover {
+  border-color: white;
+  color: white;
+}
+
+.aan-close .aan-text-link {
+  color: #e0b15a;
+}
+
+.aan-close .aan-text-link:hover {
+  color: white;
+}
+
 .aan-close-grid {
   gap: 1rem;
 }
@@ -1189,6 +1231,11 @@
   .aan-ask,
   .aan-close {
     padding: 2.4rem 0;
+  }
+
+  .aan-close-ask {
+    margin-top: 1.2rem;
+    padding-top: 1.05rem;
   }
 
   .aan-hero .aan-photo-frame {

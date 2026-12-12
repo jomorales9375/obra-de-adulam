@@ -535,27 +535,7 @@ const AyudaAlNecesitadoPage = () => {
       </section>
 
 
-      <section id="donar" className="aan-ask aan-section" aria-labelledby="aan-ask-title">
-        <div className="container-site aan-ask-inner">
-          <Reveal>
-            <h2 id="aan-ask-title">¿Tienes alguna pregunta?</h2>
-            <p>
-              Si deseas conocer más sobre Ayuda al Necesitado, cómo contribuir o cómo ser
-              parte de esta misión, nos encantaría saber de ti.
-            </p>
-            <div className="aan-ask-actions">
-              <Link to="/visit" className="aan-ask-button">
-                Contáctanos
-              </Link>
-              <a href={`mailto:${CHURCH.email}`} className="aan-text-link">
-                {CHURCH.email}
-              </a>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="aan-close aan-section" aria-labelledby="aan-close-title">
+      <section id="donar" className="aan-close aan-section" aria-labelledby="aan-close-title">
         <div className="container-site">
           <Reveal className="aan-close-grid">
             <div>
@@ -581,6 +561,21 @@ const AyudaAlNecesitadoPage = () => {
               <p className="aan-share-status" role="status" aria-live="polite">
                 {shareStatus}
               </p>
+              <div className="aan-close-ask">
+                <h3 id="aan-ask-title">¿Tienes alguna pregunta?</h3>
+                <p>
+                  Si deseas conocer más sobre Ayuda al Necesitado, cómo contribuir o cómo ser
+                  parte de esta misión, nos encantaría saber de ti.
+                </p>
+                <div className="aan-ask-actions">
+                  <Link to="/visit" className="aan-ask-button">
+                    Contáctanos
+                  </Link>
+                  <a href={`mailto:${CHURCH.email}`} className="aan-text-link">
+                    {CHURCH.email}
+                  </a>
+                </div>
+              </div>
             </div>
           </Reveal>
         </div>
