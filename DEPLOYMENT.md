@@ -25,6 +25,7 @@ This redesign deploys to the **existing** Netlify site that already serves the c
   - `YOUTUBE_CHANNEL_ID` (optional; defaults in code)
   - `YOUTUBE_WORSHIP_PLAYLIST_ID` (optional; defaults in code)
   - `YOUTUBE_SERVICES_PLAYLIST_ID` (optional; defaults to channel uploads)
+  - `YOUTUBE_TESTIMONIALS_PLAYLIST_ID` (optional; Ayuda al Necesitado testimonial playlist. Leave unset to keep the gallery in its empty state.)
 
 ## Safe rollout process
 
@@ -73,6 +74,17 @@ git push --force-with-lease origin main
 ```
 
 After any rollback, confirm `/api/media/services` and `/api/media/worship` return JSON (not HTML).
+
+## Testimonial playlist for Ayuda al Necesitado
+
+1. Open the unlisted playlist on the church YouTube channel and copy the playlist URL.
+2. From that URL, copy the value after `list=`. Stop before any following `&`. That value is the playlist ID. You can also paste the full playlist URL; the server accepts either form.
+3. In Netlify, open the existing site `obra-de-adulam`, then Site configuration → Environment variables.
+4. Add `YOUTUBE_TESTIMONIALS_PLAYLIST_ID` with the playlist ID. Do not prefix the name with `REACT_APP_`. Keep the existing `YOUTUBE_API_KEY`.
+5. Enable the variable for Deploy Previews and Production, or for the contexts that should show the videos.
+6. Redeploy the preview or site so the media function can read the new value. After that, newly added playlist videos appear after the 45-minute cache refresh.
+
+Until this variable is set, the testimonial gallery stays in its empty state.
 
 ## Do not
 

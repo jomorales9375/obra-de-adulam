@@ -9,29 +9,59 @@
  * cercano a 1600 px para el héroe y 1200 px para el resto). Colócalos en
  * public/ y referencia la ruta pública, por ejemplo "/ayuda/hero.jpg".
  *
+ * Las fotografías actuales son de archivo e ilustrativas. No documentan
+ * actividades del ministerio. Sustitúyelas por fotografías propias cuando existan.
+ * Créditos: /ayuda/CREDITS.txt
+ *
  * Videos de YouTube:
  *   { id, type: 'youtube', youtubeId: 'ID' o youtubeUrl, title?, description?, country?, poster? }
  * Videos locales (colócalos en public/videos/ayuda/):
  *   { id, type: 'file', src: '/videos/ayuda/ejemplo.mp4', poster?, title?, description?, country? }
+ *
+ * Los testimonios en video también se cargan desde la lista de YouTube
+ * configurada en el servidor con YOUTUBE_TESTIMONIALS_PLAYLIST_ID.
  */
+
+const photo = (name, alt, note) => ({
+  src: `/ayuda/${name}-1600.jpg`,
+  srcSet: `/ayuda/${name}-900.jpg 900w, /ayuda/${name}-1600.jpg 1600w`,
+  webpSrcSet: `/ayuda/${name}-900.webp 900w, /ayuda/${name}-1600.webp 1600w`,
+  alt,
+  note,
+});
+
+const illustrativeNote = 'Fotografía ilustrativa de archivo. No documenta una actividad del ministerio.';
 
 const AYUDA_AL_NECESITADO = {
   hero: {
-    image: '',
-    imageAlt: '',
-    imageSrcSet: '',
+    image: '/ayuda/hero-1600.jpg',
+    imageAlt: 'Una persona adulta sostiene a una niña que sonríe, en una escena de cuidado y cercanía.',
+    imageSrcSet: '/ayuda/hero-900.jpg 900w, /ayuda/hero-1600.jpg 1600w',
+    imageWebpSrcSet: '/ayuda/hero-900.webp 900w, /ayuda/hero-1600.webp 1600w',
+    imageNote: illustrativeNote,
     placeholderLabel: 'Espacio reservado para fotografía auténtica del ministerio',
   },
   mission: {
-    serveImage: '',
-    serveImageAlt: '',
-    serveImageSrcSet: '',
+    serveImage: '/ayuda/serve-1600.jpg',
+    serveImageAlt: 'Personas voluntarias preparan y organizan alimentos para compartir.',
+    serveImageSrcSet: '/ayuda/serve-900.jpg 900w, /ayuda/serve-1600.jpg 1600w',
+    serveImageWebpSrcSet: '/ayuda/serve-900.webp 900w, /ayuda/serve-1600.webp 1600w',
+    serveImageNote: illustrativeNote,
     servePlaceholder: 'Espacio reservado para fotografía de servicio',
-    gospelImage: '',
-    gospelImageAlt: '',
-    gospelImageSrcSet: '',
+    gospelImage: '/ayuda/gospel-1600.jpg',
+    gospelImageAlt: 'Una Biblia abierta bajo una luz cálida.',
+    gospelImageSrcSet: '/ayuda/gospel-900.jpg 900w, /ayuda/gospel-1600.jpg 1600w',
+    gospelImageWebpSrcSet: '/ayuda/gospel-900.webp 900w, /ayuda/gospel-1600.webp 1600w',
+    gospelImageNote: illustrativeNote,
     gospelPlaceholder: 'Espacio reservado para fotografía de la misión',
   },
+  gallery: [
+    photo('supplies', 'Cajas y alimentos preparados para ser compartidos.', illustrativeNote),
+    photo('market', 'Frutas y verduras frescas dispuestas en un mercado.', illustrativeNote),
+    photo('prayer', 'Manos unidas en un gesto de oración.', illustrativeNote),
+    photo('generosity', 'Una mano ofrece una moneda a otra mano abierta.', illustrativeNote),
+    photo('bread', 'Pan recién horneado, como imagen de alimento compartido.', illustrativeNote),
+  ],
   videos: [],
   impact: {
     photographs: [

@@ -1,0 +1,209 @@
+.aan-map {
+  margin-top: 2.6rem;
+}
+
+.aan-map-stage {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.1rem;
+  background:
+    radial-gradient(520px 280px at 18% 12%, rgba(176, 141, 87, 0.16), transparent 62%),
+    radial-gradient(480px 260px at 88% 80%, rgba(3, 52, 110, 0.08), transparent 60%),
+    linear-gradient(180deg, #fbf8f3 0%, #f4efe6 100%);
+  border: 1px solid rgba(2, 21, 38, 0.08);
+  box-shadow: 0 24px 60px rgba(2, 21, 38, 0.06);
+}
+
+.aan-map figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.aan-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.aan-map figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(2, 21, 38, 0.5);
+}
+
+.aan-map-sea {
+  fill: #e7eef2;
+}
+
+.aan-map-land path {
+  fill: #d5dde3;
+  stroke: #f7f4ee;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.aan-map-land path.is-highlight {
+  fill: #0b3d73;
+  stroke: #f4e6c8;
+  stroke-width: 1.15;
+}
+
+.aan-map-inset .aan-map-land path {
+  stroke-width: 1.1;
+}
+
+.aan-map-inset .aan-map-land path.is-highlight {
+  fill: #03346e;
+  stroke: #e4c48a;
+  stroke-width: 1.6;
+}
+
+.aan-map-focus {
+  fill: none;
+  stroke: rgba(176, 141, 87, 0.7);
+  stroke-width: 1.1;
+  stroke-dasharray: 2.5 3.5;
+}
+
+.aan-map-label {
+  fill: #021526;
+  stroke: rgba(251, 248, 243, 0.92);
+  stroke-width: 3.5px;
+  paint-order: stroke;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.aan-marker {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aan-marker-in 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--aan-marker-delay, 0ms);
+}
+
+.aan-marker-core {
+  fill: #d4a24a;
+  stroke: #fff8ec;
+  stroke-width: 1.1;
+}
+
+.aan-marker-pulse {
+  fill: rgba(196, 146, 58, 0.28);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aan-marker-pulse 2.8s ease-out infinite;
+  animation-delay: var(--aan-marker-delay, 0ms);
+}
+
+.aan-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.4rem;
+  margin: 1.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aan-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.45rem;
+  color: var(--ink);
+}
+
+.aan-flag {
+  width: 2.15rem;
+  height: 1.45rem;
+  display: block;
+  box-shadow: 0 0 0 1px rgba(2, 21, 38, 0.12);
+}
+
+.aan-map-note {
+  margin: 1rem 0 0;
+  max-width: 40rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgba(2, 21, 38, 0.62);
+}
+
+@keyframes aan-marker-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aan-marker-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@media (min-width: 900px) {
+  .aan-map-stage {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: 1.6rem;
+    padding: 1.5rem 1.6rem 1.35rem;
+  }
+
+  .aan-map-continent svg {
+    max-height: 34rem;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 899px) {
+  .aan-map-continent svg {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+  }
+
+  .aan-map-inset svg {
+    width: min(100%, 28rem);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .aan-map-stage {
+    padding: 0.8rem;
+  }
+
+  .aan-map-legend li {
+    font-size: 1.28rem;
+  }
+
+  .aan-map-label {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aan-marker {
+    opacity: 1;
+    animation: none;
+  }
+
+  .aan-marker-pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+}

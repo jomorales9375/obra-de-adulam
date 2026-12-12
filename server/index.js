@@ -6,6 +6,7 @@ const {
   DEFAULT_CONFIG,
   getServicesMedia,
   getWorshipMedia,
+  getTestimonialsMedia,
 } = require('./youtubeService');
 
 const PORT = Number(process.env.MEDIA_API_PORT || 3851);
@@ -42,6 +43,7 @@ function getConfig() {
       process.env.YOUTUBE_SERVICES_PLAYLIST_ID || DEFAULT_CONFIG.servicesPlaylistId,
     worshipPlaylistId:
       process.env.YOUTUBE_WORSHIP_PLAYLIST_ID || DEFAULT_CONFIG.worshipPlaylistId,
+    testimonialsPlaylistId: process.env.YOUTUBE_TESTIMONIALS_PLAYLIST_ID || '',
   };
 }
 
@@ -59,6 +61,16 @@ app.get('/api/media/services', async (_req, res) => {
     res.json(data);
   } catch (error) {
     res.status(500).json({ error: 'Failed to load services media' });
+  }
+});
+
+app.get('/api/media/testimonials', async (_req, res) => {
+  try {
+    const data = await getTestimonialsMedia(getConfig());
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to load testimonial media', configured: false, videos: [] });
   }
 });
 

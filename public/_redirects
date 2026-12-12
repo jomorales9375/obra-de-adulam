@@ -2,6 +2,7 @@
 # _redirects is evaluated before netlify.toml for conflicting paths.
 /api/media/services  /.netlify/functions/media  200!
 /api/media/worship   /.netlify/functions/media?type=worship  200!
+/api/media/testimonials  /.netlify/functions/media?type=testimonials  200!
 
 # SPA fallback
 /*    /index.html   200

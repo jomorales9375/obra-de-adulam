@@ -45,6 +45,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/media/testimonials"
+  to = "/.netlify/functions/media?type=testimonials"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

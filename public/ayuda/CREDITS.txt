@@ -1,0 +1,18 @@
+Fotografías ilustrativas de Ayuda al Necesitado
+Estas imágenes son fotografías de archivo. No documentan actividades del ministerio.
+
+Licencia Unsplash: https://unsplash.com/license
+La licencia permite el uso gratuito. La atribución se conserva aquí como referencia.
+
+hero — Unsplash — https://images.unsplash.com/photo-1488521787991-ed7bbaae773c
+serve — Unsplash — https://images.unsplash.com/photo-1593113598332-cd288d649433
+gospel — Unsplash — https://images.unsplash.com/photo-1504052434569-70ad5836ab65
+supplies — Unsplash — https://images.unsplash.com/photo-1593113630400-ea4288922497
+market — Unsplash — https://images.unsplash.com/photo-1488459716781-31db52582fe9
+prayer — Unsplash — https://images.unsplash.com/photo-1507692049790-de58290a4334
+generosity — Unsplash — https://images.unsplash.com/photo-1532629345422-7515f3d16bb6
+bread — Unsplash — https://images.unsplash.com/photo-1509440159596-0249088772ff
+
+Para reemplazar una fotografía, sustituye los archivos con el mismo nombre en public/ayuda/
+o actualiza las rutas en src/config/ayudaAlNecesitado.js.
+Cada imagen tiene versiones de 900 px y 1600 px, en WebP y JPEG.

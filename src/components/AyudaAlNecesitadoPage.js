@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Seo from './Seo';
 import Reveal from './Reveal';
 import YouTubeThumbnail from './YouTubeThumbnail';
+import LatinAmericaMap from './LatinAmericaMap';
 import { CHURCH } from '../config/church';
 import AYUDA from '../config/ayudaAlNecesitado';
 import './AyudaAlNecesitado.css';
@@ -32,24 +33,30 @@ const isHttpUrl = (value) => /^https?:\/\//i.test(value || '');
 const MinistryPhoto = ({
   src,
   srcSet,
+  webpSrcSet,
   alt,
   label,
   className = '',
   priority = false,
   note,
+  sizes = '(max-width: 768px) 92vw, 560px',
 }) => {
   if (src) {
     return (
       <figure className={`aan-photo ${className}`.trim()}>
         <div className="aan-photo-frame">
-          <img
-            src={src}
-            srcSet={srcSet || undefined}
-            alt={alt || ''}
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-            fetchPriority={priority ? 'high' : 'auto'}
-          />
+          <picture>
+            {webpSrcSet ? <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} /> : null}
+            <img
+              src={src}
+              srcSet={srcSet || undefined}
+              sizes={srcSet ? sizes : undefined}
+              alt={alt || ''}
+              loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={priority ? 'high' : 'auto'}
+            />
+          </picture>
         </div>
         {note ? <figcaption className="aan-photo-note">{note}</figcaption> : null}
       </figure>
@@ -67,36 +74,35 @@ const MinistryPhoto = ({
   );
 };
 
-const VideoStory = ({ item }) => {
+const shortenDescription = (value) => {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= 220) return text;
+  return `${text.slice(0, 217).trim()}…`;
+};
+
+const VideoStory = ({ item, featured = false }) => {
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef(null);
-  const youtubeId = item.type === 'youtube' ? youtubeIdFrom(item) : '';
+  const youtubeId = item.type === 'youtube' ? youtubeIdFrom(item) : item.id || '';
   const isFile = item.type === 'file' && item.src;
   const canPlay = Boolean(youtubeId || isFile);
-
-  useEffect(() => {
-    if (!playing || !isFile || !videoRef.current) return undefined;
-    const node = videoRef.current;
-    const playPromise = node.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
-    }
-    return undefined;
-  }, [playing, isFile]);
+  const portrait = item.orientation === 'portrait';
 
   if (!canPlay) return null;
 
   const label = item.title || 'Ver testimonio';
+  const description = shortenDescription(item.description);
+  const frameClass = portrait ? ' is-portrait' : ' is-landscape';
 
   return (
-    <article className="aan-video-feature">
+    <article className={`aan-video-feature${featured ? ' is-featured' : ''}${portrait ? ' is-portrait' : ''}`}>
       {playing ? (
-        <div className="aan-player">
-          {youtubeId ? (
+        <div className={`aan-player${frameClass}`}>
+          {youtubeId && !isFile ? (
             <iframe
               title={label}
-              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&playsinline=1`}
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
             />
@@ -116,14 +122,14 @@ const VideoStory = ({ item }) => {
       ) : (
         <button
           type="button"
-          className="aan-video-thumb"
+          className={`aan-video-thumb${frameClass}`}
           onClick={() => setPlaying(true)}
-          aria-label={`Reproducir ${label}`}
+          aria-label={`Ver ${label}`}
         >
           {item.poster ? (
             <img src={item.poster} alt="" loading="lazy" decoding="async" />
           ) : youtubeId ? (
-            <YouTubeThumbnail videoId={youtubeId} alt="" />
+            <YouTubeThumbnail videoId={youtubeId} src={item.thumbnail} alt="" />
           ) : (
             <span className="aan-video-fallback" aria-hidden="true" />
           )}
@@ -134,11 +140,11 @@ const VideoStory = ({ item }) => {
           </span>
         </button>
       )}
-      {(item.title || item.description || item.country) && (
+      {(item.title || description || item.country) && (
         <div className="aan-video-meta">
           {item.country ? <p className="aan-country">{item.country}</p> : null}
           {item.title ? <h3>{item.title}</h3> : null}
-          {item.description ? <p>{item.description}</p> : null}
+          {description ? <p>{description}</p> : null}
         </div>
       )}
     </article>
@@ -147,10 +153,60 @@ const VideoStory = ({ item }) => {
 
 const AyudaAlNecesitadoPage = () => {
   const [shareStatus, setShareStatus] = useState('');
-  const videos = useMemo(
+  const [testimonialState, setTestimonialState] = useState('loading');
+  const [playlistVideos, setPlaylistVideos] = useState([]);
+  const localVideos = useMemo(
     () => (AYUDA.videos || []).filter((item) => item && (item.type === 'youtube' || item.type === 'file')),
     []
   );
+  const videos = playlistVideos.length > 0 ? playlistVideos : localVideos;
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadTestimonials = async () => {
+      try {
+        const response = await fetch('/api/media/testimonials', {
+          headers: { Accept: 'application/json' },
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (!response.ok || !contentType.includes('application/json')) {
+          throw new Error('unavailable');
+        }
+        const data = await response.json();
+        if (cancelled) return;
+        const items = Array.isArray(data.videos)
+          ? data.videos
+              .filter((video) => video && video.id && /^[\w-]{11}$/.test(video.id))
+              .map((video) => ({
+                id: video.id,
+                type: 'youtube',
+                youtubeId: video.id,
+                title: video.title || '',
+                description: video.description || '',
+                thumbnail: video.thumbnail || '',
+                orientation: video.orientation === 'portrait' ? 'portrait' : 'landscape',
+              }))
+          : [];
+        setPlaylistVideos(items);
+        if (!data.configured) {
+          setTestimonialState(items.length || localVideos.length ? 'ready' : 'unconfigured');
+        } else if (items.length === 0) {
+          setTestimonialState(localVideos.length ? 'ready' : 'empty');
+        } else {
+          setTestimonialState('ready');
+        }
+      } catch {
+        if (!cancelled) {
+          setPlaylistVideos([]);
+          setTestimonialState(localVideos.length ? 'ready' : 'error');
+        }
+      }
+    };
+    loadTestimonials();
+    return () => {
+      cancelled = true;
+    };
+  }, [localVideos.length]);
   const photographs = AYUDA.impact?.photographs || [];
   const countries = AYUDA.impact?.countries || [];
   const updates = AYUDA.impact?.updates || [];
@@ -211,8 +267,11 @@ const AyudaAlNecesitadoPage = () => {
             <MinistryPhoto
               src={AYUDA.hero.image}
               srcSet={AYUDA.hero.imageSrcSet}
+              webpSrcSet={AYUDA.hero.imageWebpSrcSet}
               alt={AYUDA.hero.imageAlt}
+              note={AYUDA.hero.imageNote}
               label={AYUDA.hero.placeholderLabel}
+              sizes="(max-width: 1023px) 92vw, 480px"
               priority
             />
           </Reveal>
@@ -295,7 +354,9 @@ const AyudaAlNecesitadoPage = () => {
               className="aan-mission-photo"
               src={AYUDA.mission.serveImage}
               srcSet={AYUDA.mission.serveImageSrcSet}
+              webpSrcSet={AYUDA.mission.serveImageWebpSrcSet}
               alt={AYUDA.mission.serveImageAlt}
+              note={AYUDA.mission.serveImageNote}
               label={AYUDA.mission.servePlaceholder}
             />
             <div>
@@ -323,7 +384,9 @@ const AyudaAlNecesitadoPage = () => {
               className="aan-mission-photo"
               src={AYUDA.mission.gospelImage}
               srcSet={AYUDA.mission.gospelImageSrcSet}
+              webpSrcSet={AYUDA.mission.gospelImageWebpSrcSet}
               alt={AYUDA.mission.gospelImageAlt}
+              note={AYUDA.mission.gospelImageNote}
               label={AYUDA.mission.gospelPlaceholder}
             />
             <div>
@@ -349,6 +412,27 @@ const AyudaAlNecesitadoPage = () => {
             evangelio se comparte como una invitación, nunca como una condición para ser
             atendido.
           </Reveal>
+
+          {(AYUDA.gallery || []).length > 0 ? (
+            <Reveal className="aan-still-life">
+              <p className="aan-photo-note">
+                Imágenes ilustrativas de archivo sobre alimento, oración y generosidad. No
+                documentan actividades del ministerio.
+              </p>
+              <div className="aan-still-grid">
+                {AYUDA.gallery.map((photo) => (
+                  <MinistryPhoto
+                    key={photo.src}
+                    src={photo.src}
+                    srcSet={photo.srcSet}
+                    webpSrcSet={photo.webpSrcSet}
+                    alt={photo.alt}
+                    sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 280px"
+                  />
+                ))}
+              </div>
+            </Reveal>
+          ) : null}
         </div>
       </section>
 
@@ -360,25 +444,47 @@ const AyudaAlNecesitadoPage = () => {
               Vidas que cuentan una historia.
             </h2>
             <p className="aan-section-lead">
-              Cuando haya testimonios disponibles, podrás verlos aquí, sin salir de esta página.
+              Cada historia nos recuerda que detrás de cada acto de generosidad hay una vida,
+              una familia y una oportunidad de compartir el amor de Cristo.
             </p>
           </Reveal>
 
-          {videos.length === 0 ? (
-            <Reveal className="aan-empty-stage">
+          {testimonialState === 'loading' ? (
+            <div className="aan-empty-stage" role="status">
+              <p className="aan-country">Testimonios</p>
+              <p>Preparando las historias en video.</p>
+            </div>
+          ) : null}
+
+          {testimonialState === 'error' ? (
+            <div className="aan-empty-stage" role="status">
+              <p className="aan-country">Testimonios</p>
+              <p>Los testimonios no se pudieron cargar en este momento. Inténtalo de nuevo más tarde.</p>
+            </div>
+          ) : null}
+
+          {testimonialState === 'unconfigured' || testimonialState === 'empty' ? (
+            <div className="aan-empty-stage">
               <p className="aan-country">Espacio reservado</p>
               <p>
                 Los testimonios en video se publicarán aquí cuando el ministerio los
                 comparta. Hasta entonces, este espacio permanece en espera de esas historias.
               </p>
-            </Reveal>
-          ) : (
-            <div className="aan-video-list">
-              {videos.map((item) => (
-                <VideoStory key={item.id || item.src || item.youtubeId || item.youtubeUrl} item={item} />
-              ))}
             </div>
-          )}
+          ) : null}
+
+          {testimonialState === 'ready' && videos.length > 0 ? (
+            <div className={`aan-video-gallery${videos.length > 1 ? ' has-more' : ''}`}>
+              <VideoStory item={videos[0]} featured />
+              {videos.length > 1 ? (
+                <div className="aan-video-list">
+                  {videos.slice(1).map((item) => (
+                    <VideoStory key={item.id || item.src || item.youtubeId || item.youtubeUrl} item={item} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -390,31 +496,19 @@ const AyudaAlNecesitadoPage = () => {
               Llevando esperanza más allá de nuestras fronteras.
             </h2>
             <p className="aan-impact-lead">
-              Este espacio está preparado para fotografías, países, actualizaciones y relatos
-              del ministerio. Solo se publicará información verificada.
+              Desde nuestra comunidad hasta Latinoamérica, buscamos extender el amor de
+              Cristo a quienes más lo necesitan. Nuestra labor se ha enfocado principalmente
+              en El Salvador, Honduras y Nicaragua, llevando ayuda y compartiendo las buenas
+              nuevas de Jesucristo.
             </p>
           </Reveal>
 
-          {!hasImpact ? (
-            <div className="aan-reserved">
-              <article>
-                <h3>Fotografías</h3>
-                <p>Las imágenes auténticas del ministerio se colocarán aquí cuando estén disponibles.</p>
-              </article>
-              <article>
-                <h3>Países</h3>
-                <p>Los países donde se sirve se mostrarán únicamente cuando hayan sido confirmados.</p>
-              </article>
-              <article>
-                <h3>Actualizaciones</h3>
-                <p>Las noticias del ministerio aparecerán aquí cuando la iglesia las comparta.</p>
-              </article>
-              <article>
-                <h3>Relatos</h3>
-                <p>Los relatos de servicios anteriores se publicarán solo cuando sean verificados.</p>
-              </article>
-            </div>
-          ) : (
+          <Reveal delay={1}>
+            <LatinAmericaMap />
+            <p className="aan-map-close">Un mismo evangelio. Un mismo amor. Sin fronteras.</p>
+          </Reveal>
+
+          {hasImpact && (
             <div className="mt-10">
               {photographs.length > 0 && (
                 <div className="aan-photo-grid">
