@@ -42,15 +42,25 @@ const COUNTRIES = [
   { code: 'NIC', name: 'Nicaragua' },
 ];
 
-export const CountryFlags = () => (
-  <ul className="aan-map-legend">
-    {COUNTRIES.map((country) => (
-      <li key={country.code}>
-        <Flag code={country.code} title={`Bandera de ${country.name}`} />
-        <span>{country.name}</span>
-      </li>
-    ))}
-  </ul>
+const FLAGGED = new Set(['SLV', 'HND', 'NIC']);
+
+export const CountryFlags = ({ countries = COUNTRIES, label }) => (
+  <div className="aan-reached">
+    {label ? <p className="aan-reached-label">{label}</p> : null}
+    <ul className="aan-map-legend">
+      {countries.map((country) => {
+        const item = typeof country === 'string' ? { code: country, name: country } : country;
+        return (
+          <li key={item.code || item.name}>
+            {FLAGGED.has(item.code) ? (
+              <Flag code={item.code} title={`Bandera de ${item.name}`} />
+            ) : null}
+            <span>{item.name}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
 );
 
 const LatinAmericaMap = () => (

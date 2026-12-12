@@ -57,11 +57,25 @@
   animation-delay: var(--aan-marker-delay, 0ms);
 }
 
+.aan-reached {
+  margin-top: 1.05rem;
+}
+
+.aan-reached-label {
+  margin: 0;
+  font-family: Outfit, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e0b15a;
+}
+
 .aan-map-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem 1.1rem;
-  margin: 1.15rem 0 0;
+  margin: 0.55rem 0 0;
   padding: 0;
   list-style: none;
 }

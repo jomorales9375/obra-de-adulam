@@ -64,6 +64,17 @@ const AYUDA_AL_NECESITADO = {
   ],
   videos: [],
   impact: {
+    /**
+     * Países alcanzados hasta hoy. Para sumar otro, agrega un objeto
+     * { code, name }. Los códigos con bandera dibujada incluyen SLV, HND y NIC.
+     * Un país nuevo aparece en la lista aunque todavía no tenga bandera propia.
+     */
+    reachedLabel: 'Países que hemos alcanzado hasta hoy',
+    reachedCountries: [
+      { code: 'SLV', name: 'El Salvador' },
+      { code: 'HND', name: 'Honduras' },
+      { code: 'NIC', name: 'Nicaragua' },
+    ],
     photographs: [
       // { src: '/ayuda/ejemplo.jpg', alt: '', caption: '', srcSet: '' },
     ],

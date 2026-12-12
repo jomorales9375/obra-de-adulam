@@ -316,13 +316,22 @@ async function getVideosByIdsInOrder(apiKey, ids) {
     const data = await ytFetch(
       'videos',
       {
-        part: 'snippet,contentDetails,liveStreamingDetails',
+        part: 'snippet,contentDetails,liveStreamingDetails,status',
         id: chunk.join(','),
         maxResults: String(chunk.length),
       },
       apiKey
     );
-    videos.push(...(data.items || []).map(mapVideo));
+    (data.items || []).forEach((item) => {
+      const privacy = item.status?.privacyStatus || 'public';
+      // Unlisted playlist videos are valid testimonials. Private videos are not.
+      if (privacy === 'private') return;
+      videos.push({
+        ...mapVideo(item),
+        privacyStatus: privacy,
+        embeddable: item.status?.embeddable !== false,
+      });
+    });
   }
   const order = new Map(ids.map((id, index) => [id, index]));
   videos.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
@@ -495,6 +504,8 @@ async function getTestimonialsMedia(config = DEFAULT_CONFIG) {
         publishedAt: video.publishedAt,
         thumbnail: video.thumbnail,
         orientation,
+        privacyStatus: video.privacyStatus || 'public',
+        embeddable: video.embeddable !== false,
       });
     }
 

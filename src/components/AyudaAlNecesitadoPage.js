@@ -389,11 +389,15 @@ const AyudaAlNecesitadoPage = () => {
               Un amor sin fronteras.
             </h2>
             <p className="aan-impact-lead">
-              Desde nuestra comunidad hasta Latinoamérica, extendemos el amor de Cristo a
-              quienes más lo necesitan. Nuestra labor se ha enfocado principalmente en El
-              Salvador, Honduras y Nicaragua.
+              Nuestra visión es llevar el amor de Cristo a cada rincón de Latinoamérica,
+              sirviendo a quienes más lo necesitan y compartiendo las buenas nuevas del
+              evangelio. Hasta hoy, hemos tenido la oportunidad de extender esta misión a El
+              Salvador, Honduras y Nicaragua, y anhelamos seguir llegando a nuevas comunidades.
             </p>
-            <CountryFlags />
+            <CountryFlags
+              countries={AYUDA.impact?.reachedCountries || []}
+              label={AYUDA.impact?.reachedLabel}
+            />
             <p className="aan-map-close">Un mismo evangelio. Un mismo amor. Sin fronteras.</p>
           </Reveal>
           <Reveal delay={1}>
