@@ -42,111 +42,72 @@ const COUNTRIES = [
   { code: 'NIC', name: 'Nicaragua' },
 ];
 
-const Markers = ({ inset = false }) => (
-  <g className="aan-map-markers" aria-hidden="true">
-    {LATIN_AMERICA_MAP.markers.map((marker, index) => {
-      const x = inset ? marker.ix : marker.x;
-      const y = inset ? marker.iy : marker.y;
-      return (
-        <g
-          key={`${inset ? 'in' : 'map'}-${marker.id}`}
-          className="aan-marker"
-          style={{ '--aan-marker-delay': `${180 + index * 90}ms` }}
-          transform={`translate(${x} ${y})`}
-        >
-          <circle className="aan-marker-pulse" r={inset ? 7 : 4.2} />
-          <circle className="aan-marker-core" r={inset ? 3.4 : 2.3} />
-        </g>
-      );
-    })}
-  </g>
+export const CountryFlags = () => (
+  <ul className="aan-map-legend">
+    {COUNTRIES.map((country) => (
+      <li key={country.code}>
+        <Flag code={country.code} title={`Bandera de ${country.name}`} />
+        <span>{country.name}</span>
+      </li>
+    ))}
+  </ul>
 );
 
 const LatinAmericaMap = () => (
-  <div className="aan-map">
-    <div className="aan-map-stage">
-      <figure className="aan-map-continent">
-        <svg
-          viewBox={LATIN_AMERICA_MAP.viewBox}
-          role="img"
-          aria-labelledby="aan-map-title aan-map-desc"
-        >
-          <title id="aan-map-title">Mapa ilustrativo de Latinoamérica</title>
-          <desc id="aan-map-desc">
-            Mapa de Latinoamérica con énfasis en Centroamérica. El Salvador, Honduras y
-            Nicaragua aparecen destacados. Los marcadores son decorativos e ilustrativos.
-          </desc>
-          <rect className="aan-map-sea" width="720" height="980" />
-          <g className="aan-map-land">
-            {LATIN_AMERICA_MAP.countries.map((country) => (
-              <path
-                key={country.id}
-                d={country.d}
-                className={country.highlight ? 'is-highlight' : undefined}
-              />
-            ))}
-          </g>
-          <circle
-            className="aan-map-focus"
-            cx={LATIN_AMERICA_MAP.focus.x}
-            cy={LATIN_AMERICA_MAP.focus.y}
-            r="28"
+  <figure className="aan-map">
+    <svg
+      viewBox={LATIN_AMERICA_MAP.insetViewBox}
+      role="img"
+      aria-labelledby="aan-map-title aan-map-desc"
+    >
+      <title id="aan-map-title">Mapa ilustrativo de Centroamérica</title>
+      <desc id="aan-map-desc">
+        Mapa de Centroamérica con El Salvador, Honduras y Nicaragua destacados. Los
+        marcadores son decorativos e ilustrativos.
+      </desc>
+      <rect className="aan-map-sea" width="420" height="460" />
+      <g className="aan-map-land">
+        {LATIN_AMERICA_MAP.inset.map((country) => (
+          <path
+            key={`inset-${country.id}`}
+            d={country.d}
+            className={country.highlight ? 'is-highlight' : undefined}
           />
-          <Markers />
-        </svg>
-        <figcaption>Latinoamérica</figcaption>
-      </figure>
-
-      <figure className="aan-map-inset">
-        <svg
-          viewBox={LATIN_AMERICA_MAP.insetViewBox}
-          role="img"
-          aria-label="Detalle ilustrativo de Centroamérica, con El Salvador, Honduras y Nicaragua destacados"
-        >
-          <rect className="aan-map-sea" width="420" height="460" />
-          <g className="aan-map-land">
-            {LATIN_AMERICA_MAP.inset.map((country) => (
-              <path
-                key={`inset-${country.id}`}
-                d={country.d}
-                className={country.highlight ? 'is-highlight' : undefined}
-              />
-            ))}
+        ))}
+      </g>
+      <g className="aan-map-markers" aria-hidden="true">
+        {LATIN_AMERICA_MAP.markers.map((marker, index) => (
+          <g
+            key={marker.id}
+            className="aan-marker"
+            style={{ '--aan-marker-delay': `${160 + index * 80}ms` }}
+            transform={`translate(${marker.ix} ${marker.iy})`}
+          >
+            <circle className="aan-marker-pulse" r="7" />
+            <circle className="aan-marker-core" r="3.3" />
           </g>
-          <Markers inset />
-          {COUNTRIES.map((country) => {
-            const label = LATIN_AMERICA_MAP.labels[country.code];
-            return (
-              <text
-                key={`label-${country.code}`}
-                className="aan-map-label"
-                x={label.x}
-                y={label.y}
-                textAnchor="middle"
-              >
-                {country.name}
-              </text>
-            );
-          })}
-        </svg>
-        <figcaption>Centroamérica</figcaption>
-      </figure>
-    </div>
-
-    <ul className="aan-map-legend">
-      {COUNTRIES.map((country) => (
-        <li key={country.code}>
-          <Flag code={country.code} title={`Bandera de ${country.name}`} />
-          <span>{country.name}</span>
-        </li>
-      ))}
-    </ul>
-
-    <p className="aan-map-note">
+        ))}
+      </g>
+      {COUNTRIES.map((country) => {
+        const label = LATIN_AMERICA_MAP.labels[country.code];
+        return (
+          <text
+            key={`label-${country.code}`}
+            className="aan-map-label"
+            x={label.x}
+            y={label.y}
+            textAnchor="middle"
+          >
+            {country.name}
+          </text>
+        );
+      })}
+    </svg>
+    <figcaption className="aan-map-note">
       Los marcadores son ilustrativos y no representan ubicaciones individuales
       verificadas de alcance del ministerio.
-    </p>
-  </div>
+    </figcaption>
+  </figure>
 );
 
 export default LatinAmericaMap;

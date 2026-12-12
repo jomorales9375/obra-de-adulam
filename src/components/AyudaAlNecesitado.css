@@ -893,3 +893,249 @@
     transition: none;
   }
 }
+
+/* Compact landing-page composition */
+.aan-hero {
+  padding: 6.4rem 0 2.6rem;
+}
+
+.aan-hero h1 {
+  font-size: clamp(2.7rem, 6.4vw, 4.8rem);
+}
+
+.aan-lead {
+  margin-top: 1rem;
+}
+
+.aan-actions {
+  margin-top: 1.35rem;
+}
+
+.aan-hero .aan-photo-frame {
+  height: min(22rem, 52vh);
+  min-height: 14rem;
+}
+
+.aan-vision,
+.aan-mission,
+.aan-impact,
+.aan-videos,
+.aan-donate,
+.aan-close {
+  padding: 3.7rem 0;
+}
+
+.aan-scripture-band {
+  padding: 2.2rem 0;
+}
+
+.aan-scripture-band blockquote {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+.aan-vision-grid {
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.aan-quote {
+  margin-top: 1.15rem;
+  padding-top: 1.1rem;
+}
+
+.aan-quote blockquote {
+  font-size: clamp(1.4rem, 2.3vw, 1.85rem);
+}
+
+.aan-prose {
+  gap: 0.8rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.aan-cite-line {
+  margin: 0.55rem 0 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(2, 21, 38, 0.55);
+}
+
+.aan-mission {
+  background: #f7f3ec;
+}
+
+.aan-mission-intro {
+  max-width: 36rem;
+  margin-bottom: 1.4rem;
+}
+
+.aan-mission-pair {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.aan-mission-pair h3 {
+  margin: 0.85rem 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.7rem, 2.6vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.aan-mission-pair p {
+  margin: 0.55rem 0 0;
+  line-height: 1.6;
+  color: rgba(2, 21, 38, 0.74);
+}
+
+.aan-mission-photo .aan-photo-frame,
+.aan-mission-photo img {
+  aspect-ratio: 16 / 10;
+}
+
+.aan-shared-verse {
+  margin: 1.5rem 0 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(2, 21, 38, 0.1);
+}
+
+.aan-shared-verse blockquote {
+  margin: 0;
+  max-width: 40rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.aan-shared-verse figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(2, 21, 38, 0.55);
+}
+
+.aan-mission .aan-photo-note {
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+}
+
+.aan-impact {
+  background: #031c34;
+  color: #f4efe6;
+}
+
+.aan-impact h2,
+.aan-impact .aan-map-close {
+  color: #f7f1e6;
+}
+
+.aan-impact .eyebrow {
+  color: #e0b15a;
+}
+
+.aan-impact-split {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.aan-impact-lead {
+  max-width: 34rem;
+  color: rgba(244, 239, 230, 0.78);
+}
+
+.aan-map-close {
+  margin-top: 1.15rem;
+  max-width: 18ch;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+}
+
+.aan-videos {
+  padding-top: 3.2rem;
+  padding-bottom: 3.2rem;
+}
+
+.aan-videos h2 {
+  max-width: 18ch;
+}
+
+.aan-videos-intro {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.aan-videos .aan-section-lead {
+  margin-top: 0;
+}
+
+.aan-empty-stage {
+  margin-top: 1.5rem;
+  min-height: 11.5rem;
+  padding: 1.6rem 1.7rem;
+}
+
+.aan-video-gallery {
+  margin-top: 1.5rem;
+}
+
+.aan-donate-panel {
+  gap: 1.4rem;
+}
+
+.aan-pending {
+  padding-top: 0.2rem;
+}
+
+.aan-close h2 {
+  max-width: 18ch;
+}
+
+.aan-close-actions {
+  margin-top: 1.3rem;
+}
+
+.aan-close-grid {
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .aan-mission-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .aan-impact-split {
+    grid-template-columns: minmax(0, 0.92fr) minmax(16rem, 0.88fr);
+    gap: 2.4rem;
+  }
+
+  .aan-videos-intro {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: end;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .aan-hero {
+    padding: 5.8rem 0 2.1rem;
+  }
+
+  .aan-vision,
+  .aan-mission,
+  .aan-impact,
+  .aan-videos,
+  .aan-donate,
+  .aan-close {
+    padding: 2.4rem 0;
+  }
+
+  .aan-hero .aan-photo-frame {
+    height: 16.5rem;
+  }
+}

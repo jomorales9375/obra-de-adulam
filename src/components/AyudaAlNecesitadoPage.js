@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Seo from './Seo';
 import Reveal from './Reveal';
 import YouTubeThumbnail from './YouTubeThumbnail';
-import LatinAmericaMap from './LatinAmericaMap';
+import LatinAmericaMap, { CountryFlags } from './LatinAmericaMap';
 import { CHURCH } from '../config/church';
 import AYUDA from '../config/ayudaAlNecesitado';
 import './AyudaAlNecesitado.css';
@@ -269,7 +269,6 @@ const AyudaAlNecesitadoPage = () => {
               srcSet={AYUDA.hero.imageSrcSet}
               webpSrcSet={AYUDA.hero.imageWebpSrcSet}
               alt={AYUDA.hero.imageAlt}
-              note={AYUDA.hero.imageNote}
               label={AYUDA.hero.placeholderLabel}
               sizes="(max-width: 1023px) 92vw, 480px"
               priority
@@ -282,10 +281,10 @@ const AyudaAlNecesitadoPage = () => {
         <div className="container-site aan-vision-grid">
           <Reveal>
             <p className="eyebrow">Visión</p>
-            <h2 id="aan-vision-title" className="mt-4">
+            <h2 id="aan-vision-title" className="mt-3">
               No solo con palabras, sino con hechos.
             </h2>
-            <figure className="aan-quote mt-10">
+            <figure className="aan-quote">
               <blockquote>
                 «Hijitos míos, no amemos de palabra ni de lengua, sino de hecho y en verdad.»
               </blockquote>
@@ -294,33 +293,19 @@ const AyudaAlNecesitadoPage = () => {
           </Reveal>
           <Reveal delay={2} className="aan-prose">
             <p>
-              Como iglesia, creemos que el evangelio no solamente se anuncia con nuestras
-              palabras, sino que también se demuestra a través de nuestras acciones.
+              Ayuda al Necesitado nace de esta convicción: el evangelio se anuncia con
+              palabras y se demuestra cuidando del pobre y sirviendo al necesitado.
             </p>
             <p>
-              Dios nos ha llamado a cuidar del pobre, servir al necesitado y extender Su amor
-              a quienes atraviesan momentos de dificultad.
+              Queremos que cada persona experimente el amor de Dios de manera tangible y
+              conozca la esperanza que encontramos en Cristo.
             </p>
             <p>
-              Ayuda al Necesitado nace de esta convicción: llevar esperanza a personas y
-              comunidades de Latinoamérica, atendiendo sus necesidades y compartiendo las
-              buenas nuevas de Jesucristo.
+              La ayuda se ofrece con dignidad y compasión. Recibir asistencia no requiere
+              adoptar las creencias de la iglesia. El evangelio se comparte como una
+              invitación, nunca como una condición para ser atendido.
             </p>
-            <p>
-              Nuestro deseo es que cada persona pueda experimentar el amor de Dios de una
-              manera tangible y conocer la esperanza que encontramos en Cristo.
-            </p>
-            <p>
-              «Pero el que tiene bienes de este mundo y ve a su hermano tener necesidad, y
-              cierra contra él su corazón, ¿cómo mora el amor de Dios en él?»
-              <span className="aan-cite">1 Juan 3:17 · Reina-Valera 1960</span>
-            </p>
-            <p className="aan-quiet">
-              Si deseas acompañar esta misión, puedes hacerlo con generosidad.{' '}
-              <a href="#donar" className="aan-text-link">
-                Ver cómo participar
-              </a>
-            </p>
+            <p className="aan-cite-line">1 Juan 3:17 · Reina-Valera 1960</p>
           </Reveal>
         </div>
       </section>
@@ -340,112 +325,173 @@ const AyudaAlNecesitadoPage = () => {
         <div className="container-site">
           <Reveal className="aan-mission-intro">
             <p className="eyebrow">Misión</p>
-            <h2 id="aan-mission-title" className="mt-4">
+            <h2 id="aan-mission-title" className="mt-3">
               Dos expresiones de un mismo amor.
             </h2>
-            <p>
-              Servir a quien lo necesita y compartir el evangelio son dos expresiones del
-              mismo amor de Cristo.
+          </Reveal>
+
+          <Reveal className="aan-mission-pair">
+            <article>
+              <MinistryPhoto
+                className="aan-mission-photo"
+                src={AYUDA.mission.serveImage}
+                srcSet={AYUDA.mission.serveImageSrcSet}
+                webpSrcSet={AYUDA.mission.serveImageWebpSrcSet}
+                alt={AYUDA.mission.serveImageAlt}
+                label={AYUDA.mission.servePlaceholder}
+                sizes="(max-width: 767px) 92vw, 46vw"
+              />
+              <h3>Servir al necesitado</h3>
+              <p>
+                Llevamos ayuda práctica a personas y familias que atraviesan circunstancias
+                difíciles.
+              </p>
+              <p className="aan-cite-line">Mateo 25:35–40 · Reina-Valera 1960</p>
+            </article>
+            <article>
+              <MinistryPhoto
+                className="aan-mission-photo"
+                src={AYUDA.mission.gospelImage}
+                srcSet={AYUDA.mission.gospelImageSrcSet}
+                webpSrcSet={AYUDA.mission.gospelImageWebpSrcSet}
+                alt={AYUDA.mission.gospelImageAlt}
+                label={AYUDA.mission.gospelPlaceholder}
+                sizes="(max-width: 767px) 92vw, 46vw"
+              />
+              <h3>Compartir el evangelio</h3>
+              <p>
+                Compartimos a Jesucristo, su salvación y la esperanza de las buenas nuevas.
+              </p>
+              <p className="aan-cite-line">Mateo 28:19–20 · Reina-Valera 1960</p>
+            </article>
+          </Reveal>
+
+          <Reveal>
+            <figure className="aan-shared-verse">
+              <blockquote>
+                «Hijitos míos, no amemos de palabra ni de lengua, sino de hecho y en verdad.»
+              </blockquote>
+              <figcaption>1 Juan 3:18 · Reina-Valera 1960</figcaption>
+            </figure>
+            <p className="aan-photo-note">
+              Las fotografías de esta página son ilustrativas de archivo y no documentan
+              actividades del ministerio.
             </p>
           </Reveal>
-
-          <Reveal className="aan-spread">
-            <MinistryPhoto
-              className="aan-mission-photo"
-              src={AYUDA.mission.serveImage}
-              srcSet={AYUDA.mission.serveImageSrcSet}
-              webpSrcSet={AYUDA.mission.serveImageWebpSrcSet}
-              alt={AYUDA.mission.serveImageAlt}
-              note={AYUDA.mission.serveImageNote}
-              label={AYUDA.mission.servePlaceholder}
-            />
-            <div>
-              <p className="eyebrow">Servicio</p>
-              <h3 className="mt-3">Servir al necesitado</h3>
-              <p>
-                Demostramos el amor de Cristo mediante ayuda práctica a personas y familias
-                que atraviesan circunstancias difíciles.
-              </p>
-              <p className="aan-verse">
-                «Porque tuve hambre, y me disteis de comer; tuve sed, y me disteis de beber;
-                fui forastero, y me recogisteis; estuve desnudo, y me cubristeis; enfermo, y
-                me visitasteis; en la cárcel, y vinisteis a mí.»
-              </p>
-              <p className="aan-verse">
-                «Y respondiendo el Rey, les dirá: De cierto os digo que en cuanto lo hicisteis
-                a uno de estos mis hermanos más pequeños, a mí lo hicisteis.»
-              </p>
-              <span className="aan-cite">Mateo 25:35–40 · Reina-Valera 1960</span>
-            </div>
-          </Reveal>
-
-          <Reveal className="aan-spread aan-spread-reverse">
-            <MinistryPhoto
-              className="aan-mission-photo"
-              src={AYUDA.mission.gospelImage}
-              srcSet={AYUDA.mission.gospelImageSrcSet}
-              webpSrcSet={AYUDA.mission.gospelImageWebpSrcSet}
-              alt={AYUDA.mission.gospelImageAlt}
-              note={AYUDA.mission.gospelImageNote}
-              label={AYUDA.mission.gospelPlaceholder}
-            />
-            <div>
-              <p className="eyebrow">Evangelio</p>
-              <h3 className="mt-3">Compartir el evangelio</h3>
-              <p>
-                Compartimos el mensaje de salvación, esperanza y el amor de Jesucristo, para
-                que las personas puedan conocer las buenas nuevas.
-              </p>
-              <p className="aan-verse">
-                «Por tanto, id, y haced discípulos a todas las naciones, bautizándolos en el
-                nombre del Padre, y del Hijo, y del Espíritu Santo; enseñándoles que guarden
-                todas las cosas que os he mandado; y he aquí yo estoy con vosotros todos los
-                días, hasta el fin del mundo.»
-              </p>
-              <span className="aan-cite">Mateo 28:19–20 · Reina-Valera 1960</span>
-            </div>
-          </Reveal>
-
-          <Reveal className="aan-dignity">
-            La ayuda se ofrece con dignidad y compasión. Recibir asistencia no requiere
-            adoptar las creencias de la iglesia. Cada persona es recibida con respeto, y el
-            evangelio se comparte como una invitación, nunca como una condición para ser
-            atendido.
-          </Reveal>
-
-          {(AYUDA.gallery || []).length > 0 ? (
-            <Reveal className="aan-still-life">
-              <p className="aan-photo-note">
-                Imágenes ilustrativas de archivo sobre alimento, oración y generosidad. No
-                documentan actividades del ministerio.
-              </p>
-              <div className="aan-still-grid">
-                {AYUDA.gallery.map((photo) => (
-                  <MinistryPhoto
-                    key={photo.src}
-                    src={photo.src}
-                    srcSet={photo.srcSet}
-                    webpSrcSet={photo.webpSrcSet}
-                    alt={photo.alt}
-                    sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 280px"
-                  />
-                ))}
-              </div>
-            </Reveal>
-          ) : null}
         </div>
+      </section>
+
+      <section className="aan-impact aan-section" aria-labelledby="aan-impact-title">
+        <div className="container-site aan-impact-split">
+          <Reveal>
+            <p className="eyebrow">Nuestro impacto</p>
+            <h2 id="aan-impact-title" className="mt-3">
+              Un amor sin fronteras.
+            </h2>
+            <p className="aan-impact-lead">
+              Desde nuestra comunidad hasta Latinoamérica, extendemos el amor de Cristo a
+              quienes más lo necesitan. Nuestra labor se ha enfocado principalmente en El
+              Salvador, Honduras y Nicaragua.
+            </p>
+            <CountryFlags />
+            <p className="aan-map-close">Un mismo evangelio. Un mismo amor. Sin fronteras.</p>
+          </Reveal>
+          <Reveal delay={1}>
+            <LatinAmericaMap />
+          </Reveal>
+        </div>
+
+          {hasImpact && (
+            <div className="container-site mt-8">
+              {photographs.length > 0 && (
+                <div className="aan-photo-grid">
+                  {photographs.map((photo) => (
+                    <figure key={photo.src}>
+                      <img
+                        src={photo.src}
+                        srcSet={photo.srcSet || undefined}
+                        alt={photo.alt || ''}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
+                    </figure>
+                  ))}
+                </div>
+              )}
+
+              {countries.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="font-display text-3xl">Países</h3>
+                  <ul className="aan-country-list">
+                    {countries.map((country) => (
+                      <li key={country}>{country}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {updates.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="font-display text-3xl">Actualizaciones</h3>
+                  <div className="aan-updates">
+                    {updates.map((update) => (
+                      <article key={`${update.date || ''}-${update.title}`}>
+                        {update.date ? (
+                          <time dateTime={update.date}>
+                            {new Date(`${update.date}T00:00:00`).toLocaleDateString('es-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                            })}
+                          </time>
+                        ) : null}
+                        {update.title ? <h4>{update.title}</h4> : null}
+                        {update.body ? <p>{update.body}</p> : null}
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {stories.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="font-display text-3xl">Relatos</h3>
+                  <div className="aan-stories">
+                    {stories.map((story) => (
+                      <article key={story.title}>
+                        {story.image ? (
+                          <img
+                            src={story.image}
+                            srcSet={story.imageSrcSet || undefined}
+                            alt={story.imageAlt || ''}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : null}
+                        {story.title ? <h4>{story.title}</h4> : null}
+                        {story.body ? <p>{story.body}</p> : null}
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
       </section>
 
       <section className="aan-videos aan-section" aria-labelledby="aan-videos-title">
         <div className="container-site">
-          <Reveal>
-            <p className="eyebrow text-brass-soft">Testimonios</p>
-            <h2 id="aan-videos-title" className="mt-4">
-              Vidas que cuentan una historia.
-            </h2>
+          <Reveal className="aan-videos-intro">
+            <div>
+              <p className="eyebrow text-brass-soft">Testimonios</p>
+              <h2 id="aan-videos-title" className="mt-3">
+                Vidas que cuentan una historia.
+              </h2>
+            </div>
             <p className="aan-section-lead">
-              Cada historia nos recuerda que detrás de cada acto de generosidad hay una vida,
-              una familia y una oportunidad de compartir el amor de Cristo.
+              Detrás de cada acto de generosidad hay una vida, una familia y una oportunidad
+              de compartir el amor de Cristo.
             </p>
           </Reveal>
 
@@ -488,125 +534,32 @@ const AyudaAlNecesitadoPage = () => {
         </div>
       </section>
 
-      <section className="aan-impact aan-section" aria-labelledby="aan-impact-title">
-        <div className="container-site">
-          <Reveal>
-            <p className="eyebrow">Impacto</p>
-            <h2 id="aan-impact-title" className="mt-4">
-              Llevando esperanza más allá de nuestras fronteras.
-            </h2>
-            <p className="aan-impact-lead">
-              Desde nuestra comunidad hasta Latinoamérica, buscamos extender el amor de
-              Cristo a quienes más lo necesitan. Nuestra labor se ha enfocado principalmente
-              en El Salvador, Honduras y Nicaragua, llevando ayuda y compartiendo las buenas
-              nuevas de Jesucristo.
-            </p>
-          </Reveal>
-
-          <Reveal delay={1}>
-            <LatinAmericaMap />
-            <p className="aan-map-close">Un mismo evangelio. Un mismo amor. Sin fronteras.</p>
-          </Reveal>
-
-          {hasImpact && (
-            <div className="mt-10">
-              {photographs.length > 0 && (
-                <div className="aan-photo-grid">
-                  {photographs.map((photo) => (
-                    <figure key={photo.src}>
-                      <img
-                        src={photo.src}
-                        srcSet={photo.srcSet || undefined}
-                        alt={photo.alt || ''}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-                    </figure>
-                  ))}
-                </div>
-              )}
-
-              {countries.length > 0 && (
-                <div className="mt-12">
-                  <h3 className="font-display text-3xl">Países</h3>
-                  <ul className="aan-country-list">
-                    {countries.map((country) => (
-                      <li key={country}>{country}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {updates.length > 0 && (
-                <div className="mt-12">
-                  <h3 className="font-display text-3xl">Actualizaciones</h3>
-                  <div className="aan-updates">
-                    {updates.map((update) => (
-                      <article key={`${update.date || ''}-${update.title}`}>
-                        {update.date ? (
-                          <time dateTime={update.date}>
-                            {new Date(`${update.date}T00:00:00`).toLocaleDateString('es-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })}
-                          </time>
-                        ) : null}
-                        {update.title ? <h4>{update.title}</h4> : null}
-                        {update.body ? <p>{update.body}</p> : null}
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {stories.length > 0 && (
-                <div className="mt-12">
-                  <h3 className="font-display text-3xl">Relatos</h3>
-                  <div className="aan-stories">
-                    {stories.map((story) => (
-                      <article key={story.title}>
-                        {story.image ? (
-                          <img
-                            src={story.image}
-                            srcSet={story.imageSrcSet || undefined}
-                            alt={story.imageAlt || ''}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : null}
-                        {story.title ? <h4>{story.title}</h4> : null}
-                        {story.body ? <p>{story.body}</p> : null}
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
 
       <section id="donar" className="aan-donate aan-section" aria-labelledby="aan-donate-title">
         <div className="container-site aan-donate-panel">
           <Reveal>
             <p className="eyebrow">Generosidad</p>
-            <h2 id="aan-donate-title" className="mt-4">
+            <h2 id="aan-donate-title" className="mt-3">
               Tu generosidad puede llevar esperanza.
             </h2>
-            <p className="mt-5 text-lg text-ink/70">
-              Cada contribución nos permite continuar sirviendo, compartiendo el evangelio y
-              extendiendo el amor de Cristo a quienes lo necesitan. Te invitamos a ser parte
-              de esta misión.
+            <p className="mt-4 text-ink/70">
+              Cada contribución acompaña el servicio y el anuncio del evangelio.
             </p>
-            <p className="mt-5 text-ink/65">
+            <p className="mt-3 text-ink/65">
               Para diezmos y ofrendas generales, visita{' '}
               <Link to="/donate" className="aan-text-link">
                 Diezmos y Ofrendas
               </Link>
               .
             </p>
+            <div className="aan-actions">
+              <Link to="/visit" className="btn-primary uppercase tracking-[0.14em]">
+                Contáctanos
+              </Link>
+              <a href={`mailto:${contactEmail}`} className="btn-ghost uppercase tracking-[0.14em]">
+                Escribir a la iglesia
+              </a>
+            </div>
           </Reveal>
 
           <Reveal delay={2}>
@@ -647,49 +600,30 @@ const AyudaAlNecesitadoPage = () => {
             )}
 
             {AYUDA.donations.designationInstructions ? (
-              <div className="mt-8">
+              <div className="mt-5">
                 <h3 className="font-display text-2xl">Cómo designar tu donación</h3>
-                <p className="mt-3 text-ink/70">{AYUDA.donations.designationInstructions}</p>
+                <p className="mt-2 text-ink/70">{AYUDA.donations.designationInstructions}</p>
               </div>
-            ) : (
-              <p className="mt-6 text-ink/65">
-                Las instrucciones para designar una contribución a Ayuda al Necesitado se
-                publicarán junto con los datos de donación confirmados.
-              </p>
-            )}
+            ) : null}
 
             {AYUDA.donations.useOfFunds ? (
-              <div className="mt-8">
+              <div className="mt-5">
                 <h3 className="font-display text-2xl">Uso de las donaciones</h3>
-                <p className="mt-3 text-ink/70">{AYUDA.donations.useOfFunds}</p>
+                <p className="mt-2 text-ink/70">{AYUDA.donations.useOfFunds}</p>
               </div>
-            ) : (
-              <p className="mt-6 text-ink/65">
-                Si deseas saber cómo se utilizan las contribuciones, la iglesia puede
-                orientarte directamente.
-              </p>
-            )}
+            ) : null}
 
-            <div className="mt-8">
-              <h3 className="font-display text-2xl">Contacto</h3>
+            <div className="mt-5">
               {AYUDA.donations.contactNote ? (
-                <p className="mt-3 text-ink/70">{AYUDA.donations.contactNote}</p>
+                <p className="mt-2 text-ink/70">{AYUDA.donations.contactNote}</p>
               ) : null}
-              <p className="mt-3 text-ink/70">
+              <p className="text-ink/70">
                 Escribe a{' '}
                 <a href={`mailto:${contactEmail}`} className="aan-text-link">
                   {contactEmail}
                 </a>{' '}
-                o usa el formulario de contacto al visitarnos.
+                o usa el formulario de contacto.
               </p>
-              <div className="aan-actions">
-                <Link to="/visit" className="btn-primary uppercase tracking-[0.14em]">
-                  Contáctanos
-                </Link>
-                <a href={`mailto:${contactEmail}`} className="btn-ghost uppercase tracking-[0.14em]">
-                  Escribir a la iglesia
-                </a>
-              </div>
             </div>
           </Reveal>
         </div>
@@ -700,17 +634,9 @@ const AyudaAlNecesitadoPage = () => {
           <Reveal className="aan-close-grid">
             <div>
               <p className="eyebrow text-brass-soft">Participa</p>
-              <h2 id="aan-close-title" className="mt-4">
-                El amor se demuestra también con hechos.
+              <h2 id="aan-close-title" className="mt-3">
+                Participa con generosidad, oración y compañía.
               </h2>
-              <p>
-                Te invitamos a participar de esta misión con generosidad, con oración y
-                compartiendo este llamado con otras personas.
-              </p>
-              <blockquote>
-                «Hijitos míos, no amemos de palabra ni de lengua, sino de hecho y en verdad.»
-                <cite>1 Juan 3:18 · Reina-Valera 1960</cite>
-              </blockquote>
               <div className="aan-close-actions">
                 <a href="#donar" className="btn-light uppercase tracking-[0.14em]">
                   Quiero donar
@@ -728,20 +654,6 @@ const AyudaAlNecesitadoPage = () => {
               </div>
               <p className="aan-share-status" role="status" aria-live="polite">
                 {shareStatus}
-              </p>
-            </div>
-            <div className="aan-close-ways">
-              <p>
-                <strong>Generosidad</strong>
-                Una contribución puede acompañar el servicio y el anuncio del evangelio.
-              </p>
-              <p>
-                <strong>Oración</strong>
-                Puedes orar por las personas a quienes este ministerio desea servir.
-              </p>
-              <p>
-                <strong>Compartir</strong>
-                Comparte esta página con quienes deseen conocer esta misión.
               </p>
             </div>
           </Reveal>
