@@ -106,9 +106,6 @@ const AYUDA_AL_NECESITADO = {
     useOfFunds: '',
     contactEmail: '',
     contactNote: '',
-    pendingTitle: 'Los datos de donación estarán disponibles pronto',
-    pendingMessage:
-      'Todavía no se han publicado cuentas ni enlaces de pago específicos para Ayuda al Necesitado. Mientras se confirman, puedes escribir a la iglesia o visitarnos para preguntar cómo participar.',
   },
 };
 

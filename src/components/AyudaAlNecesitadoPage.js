@@ -28,8 +28,6 @@ const youtubeIdFrom = (item) => {
   return '';
 };
 
-const isHttpUrl = (value) => /^https?:\/\//i.test(value || '');
-
 const MinistryPhoto = ({
   src,
   srcSet,
@@ -211,8 +209,6 @@ const AyudaAlNecesitadoPage = () => {
   const countries = AYUDA.impact?.countries || [];
   const updates = AYUDA.impact?.updates || [];
   const stories = AYUDA.impact?.stories || [];
-  const methods = AYUDA.donations?.methods || [];
-  const contactEmail = AYUDA.donations?.contactEmail || CHURCH.email;
   const hasImpact =
     photographs.length > 0 || countries.length > 0 || updates.length > 0 || stories.length > 0;
 
@@ -539,95 +535,21 @@ const AyudaAlNecesitadoPage = () => {
       </section>
 
 
-      <section id="donar" className="aan-donate aan-section" aria-labelledby="aan-donate-title">
-        <div className="container-site aan-donate-panel">
+      <section id="donar" className="aan-ask aan-section" aria-labelledby="aan-ask-title">
+        <div className="container-site aan-ask-inner">
           <Reveal>
-            <p className="eyebrow">Generosidad</p>
-            <h2 id="aan-donate-title" className="mt-3">
-              Tu generosidad puede llevar esperanza.
-            </h2>
-            <p className="mt-4 text-ink/70">
-              Cada contribución acompaña el servicio y el anuncio del evangelio.
+            <h2 id="aan-ask-title">¿Tienes alguna pregunta?</h2>
+            <p>
+              Si deseas conocer más sobre Ayuda al Necesitado, cómo contribuir o cómo ser
+              parte de esta misión, nos encantaría saber de ti.
             </p>
-            <p className="mt-3 text-ink/65">
-              Para diezmos y ofrendas generales, visita{' '}
-              <Link to="/donate" className="aan-text-link">
-                Diezmos y Ofrendas
-              </Link>
-              .
-            </p>
-            <div className="aan-actions">
-              <Link to="/visit" className="btn-primary uppercase tracking-[0.14em]">
+            <div className="aan-ask-actions">
+              <Link to="/visit" className="aan-ask-button">
                 Contáctanos
               </Link>
-              <a href={`mailto:${contactEmail}`} className="btn-ghost uppercase tracking-[0.14em]">
-                Escribir a la iglesia
+              <a href={`mailto:${CHURCH.email}`} className="aan-text-link">
+                {CHURCH.email}
               </a>
-            </div>
-          </Reveal>
-
-          <Reveal delay={2}>
-            {methods.length === 0 ? (
-              <div className="aan-pending">
-                <h3>{AYUDA.donations.pendingTitle}</h3>
-                <p className="mt-3 text-ink/70">{AYUDA.donations.pendingMessage}</p>
-              </div>
-            ) : (
-              <div>
-                {methods.map((method) => (
-                  <article key={method.id || method.name} className="aan-method">
-                    <h3>{method.name}</h3>
-                    {method.instructions ? <p className="mt-3 text-ink/70">{method.instructions}</p> : null}
-                    {Array.isArray(method.details) && method.details.length > 0 ? (
-                      <dl>
-                        {method.details.map((detail) => (
-                          <div key={`${detail.label}-${detail.value}`}>
-                            <dt>{detail.label}</dt>
-                            <dd>{detail.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    ) : null}
-                    {isHttpUrl(method.link) ? (
-                      <a
-                        href={method.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary mt-5 inline-flex uppercase tracking-[0.14em]"
-                      >
-                        {method.linkLabel || 'Continuar'}
-                      </a>
-                    ) : null}
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {AYUDA.donations.designationInstructions ? (
-              <div className="mt-5">
-                <h3 className="font-display text-2xl">Cómo designar tu donación</h3>
-                <p className="mt-2 text-ink/70">{AYUDA.donations.designationInstructions}</p>
-              </div>
-            ) : null}
-
-            {AYUDA.donations.useOfFunds ? (
-              <div className="mt-5">
-                <h3 className="font-display text-2xl">Uso de las donaciones</h3>
-                <p className="mt-2 text-ink/70">{AYUDA.donations.useOfFunds}</p>
-              </div>
-            ) : null}
-
-            <div className="mt-5">
-              {AYUDA.donations.contactNote ? (
-                <p className="mt-2 text-ink/70">{AYUDA.donations.contactNote}</p>
-              ) : null}
-              <p className="text-ink/70">
-                Escribe a{' '}
-                <a href={`mailto:${contactEmail}`} className="aan-text-link">
-                  {contactEmail}
-                </a>{' '}
-                o usa el formulario de contacto.
-              </p>
             </div>
           </Reveal>
         </div>
