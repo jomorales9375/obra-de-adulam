@@ -78,7 +78,7 @@ const shortenDescription = (value) => {
   return `${text.slice(0, 217).trim()}…`;
 };
 
-const VideoStory = ({ item, featured = false }) => {
+const VideoStory = ({ item, featured = false, displayTitle }) => {
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef(null);
   const youtubeId = item.type === 'youtube' ? youtubeIdFrom(item) : item.id || '';
@@ -88,7 +88,7 @@ const VideoStory = ({ item, featured = false }) => {
 
   if (!canPlay) return null;
 
-  const label = item.title || 'Ver testimonio';
+  const label = displayTitle || item.title || 'Ver testimonio';
   const description = shortenDescription(item.description);
   const frameClass = portrait ? ' is-portrait' : ' is-landscape';
 
@@ -141,7 +141,7 @@ const VideoStory = ({ item, featured = false }) => {
       {(item.title || description || item.country) && (
         <div className="aan-video-meta">
           {item.country ? <p className="aan-country">{item.country}</p> : null}
-          {item.title ? <h3>{item.title}</h3> : null}
+          {displayTitle || item.title ? <h3>{displayTitle || item.title}</h3> : null}
           {description ? <p>{description}</p> : null}
         </div>
       )}
@@ -153,6 +153,7 @@ const AyudaAlNecesitadoPage = () => {
   const [shareStatus, setShareStatus] = useState('');
   const [testimonialState, setTestimonialState] = useState('loading');
   const [playlistVideos, setPlaylistVideos] = useState([]);
+  const [visibleTestimonials, setVisibleTestimonials] = useState(4);
   const localVideos = useMemo(
     () => (AYUDA.videos || []).filter((item) => item && (item.type === 'youtube' || item.type === 'file')),
     []
@@ -306,17 +307,6 @@ const AyudaAlNecesitadoPage = () => {
         </div>
       </section>
 
-      <section className="aan-band aan-scripture-band aan-section" aria-label="Proverbios 19:17">
-        <div className="container-site">
-          <Reveal>
-            <blockquote>
-              «A Jehová presta el que da al pobre, y el bien que ha hecho, se lo volverá a pagar.»
-            </blockquote>
-            <cite>Proverbios 19:17 · Reina-Valera 1960</cite>
-          </Reveal>
-        </div>
-      </section>
-
       <section id="mision" className="aan-mission aan-section" aria-labelledby="aan-mission-title">
         <div className="container-site">
           <Reveal className="aan-mission-intro">
@@ -363,11 +353,11 @@ const AyudaAlNecesitadoPage = () => {
           </Reveal>
 
           <Reveal>
-            <figure className="aan-shared-verse">
+            <figure className="aan-mission-verse">
               <blockquote>
-                «Hijitos míos, no amemos de palabra ni de lengua, sino de hecho y en verdad.»
+                «A Jehová presta el que da al pobre, y el bien que ha hecho, se lo volverá a pagar.»
               </blockquote>
-              <figcaption>1 Juan 3:18 · Reina-Valera 1960</figcaption>
+              <figcaption>Proverbios 19:17 · Reina-Valera 1960</figcaption>
             </figure>
             <p className="aan-photo-note">
               Las fotografías de esta página son ilustrativas de archivo y no documentan
@@ -520,16 +510,26 @@ const AyudaAlNecesitadoPage = () => {
           ) : null}
 
           {testimonialState === 'ready' && videos.length > 0 ? (
-            <div className={`aan-video-gallery${videos.length > 1 ? ' has-more' : ''}`}>
-              <VideoStory item={videos[0]} featured />
-              {videos.length > 1 ? (
-                <div className="aan-video-list">
-                  {videos.slice(1).map((item) => (
-                    <VideoStory key={item.id || item.src || item.youtubeId || item.youtubeUrl} item={item} />
-                  ))}
-                </div>
+            <>
+              <div className="aan-video-gallery">
+                {videos.slice(0, visibleTestimonials).map((item, index) => (
+                  <VideoStory
+                    key={item.id || item.src || item.youtubeId || item.youtubeUrl}
+                    item={item}
+                    displayTitle={`Testimonio ${String(index + 1).padStart(2, '0')}`}
+                  />
+                ))}
+              </div>
+              {visibleTestimonials < videos.length ? (
+                <button
+                  type="button"
+                  className="aan-more-videos"
+                  onClick={() => setVisibleTestimonials((count) => count + 4)}
+                >
+                  Ver más testimonios
+                </button>
               ) : null}
-            </div>
+            </>
           ) : null}
         </div>
       </section>
@@ -544,7 +544,7 @@ const AyudaAlNecesitadoPage = () => {
                 Participa con generosidad, oración y compañía.
               </h2>
               <div className="aan-close-actions">
-                <a href="#donar" className="btn-light uppercase tracking-[0.14em]">
+                <a href="#donar" className="btn-light aan-give uppercase tracking-[0.14em]">
                   Quiero donar
                 </a>
                 <Link to="/prayer" className="btn-secondary text-white uppercase tracking-[0.14em]">
@@ -561,20 +561,20 @@ const AyudaAlNecesitadoPage = () => {
               <p className="aan-share-status" role="status" aria-live="polite">
                 {shareStatus}
               </p>
-              <div className="aan-close-ask">
-                <h3 id="aan-ask-title">¿Tienes alguna pregunta?</h3>
-                <p>
-                  Si deseas conocer más sobre Ayuda al Necesitado, cómo contribuir o cómo ser
-                  parte de esta misión, nos encantaría saber de ti.
-                </p>
-                <div className="aan-ask-actions">
-                  <Link to="/visit" className="aan-ask-button">
-                    Contáctanos
-                  </Link>
-                  <a href={`mailto:${CHURCH.email}`} className="aan-text-link">
-                    {CHURCH.email}
-                  </a>
-                </div>
+            </div>
+            <div className="aan-close-ask">
+              <h3 id="aan-ask-title">¿Tienes alguna pregunta?</h3>
+              <p>
+                Si deseas conocer más sobre Ayuda al Necesitado, cómo contribuir o cómo ser
+                parte de esta misión, nos encantaría saber de ti.
+              </p>
+              <div className="aan-ask-actions">
+                <Link to="/visit" className="aan-ask-button">
+                  Contáctanos
+                </Link>
+                <a href={`mailto:${CHURCH.email}`} className="aan-text-link">
+                  {CHURCH.email}
+                </a>
               </div>
             </div>
           </Reveal>
