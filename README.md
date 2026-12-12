@@ -8,6 +8,7 @@ Church website for Obra de Adulam (Richmond, CA) — React (Create React App) + 
 - `/about` — Beliefs and mission
 - `/prayer` — Prayer request form
 - `/donate` — Giving (Zelle + in person)
+- `/ayuda-al-necesitado` — Ayuda al Necesitado ministry page
 - `/visit` — Location, hours, contact form
 - `/events` — Events list and detail pages
 

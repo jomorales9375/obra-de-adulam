@@ -14,6 +14,7 @@ const ROUTES = [
   { path: '/prayer', priority: '0.9', changefreq: 'monthly' },
   { path: '/visit', priority: '0.9', changefreq: 'monthly' },
   { path: '/donate', priority: '0.8', changefreq: 'monthly' },
+  { path: '/ayuda-al-necesitado', priority: '0.8', changefreq: 'monthly' },
   { path: '/events', priority: '0.8', changefreq: 'weekly' },
   { path: '/events/visita-apostolica-2025', priority: '0.5', changefreq: 'yearly' },
 ];
