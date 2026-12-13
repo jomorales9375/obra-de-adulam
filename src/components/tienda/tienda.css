@@ -521,10 +521,38 @@
   justify-content: center;
   width: 44px;
   height: 44px;
+  flex: 0 0 44px;
   border: 0;
   background: transparent;
   cursor: pointer;
   color: inherit;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.tienda-bag.is-empty {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: default;
+}
+
+.tienda-bag.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tienda-bag.is-entering {
+  animation: tienda-bag-fade-in 320ms ease both;
+}
+
+@keyframes tienda-bag-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .tienda-bag-count {
@@ -697,7 +725,9 @@
   .tienda-drawer,
   .tienda-drawer-backdrop,
   .tienda-lightbox img,
-  .tienda-skeleton span {
+  .tienda-skeleton span,
+  .tienda-bag,
+  .tienda-bag.is-entering {
     transition: none !important;
     animation: none !important;
     transform: none !important;
