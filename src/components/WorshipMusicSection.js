@@ -71,32 +71,6 @@ const WorshipMusicSection = () => {
           )}
         </div>
 
-        <Reveal className="mx-auto mt-10 max-w-5xl overflow-hidden bg-ink text-white" delay={1}>
-          <div className="grid md:grid-cols-2">
-            <div className="relative aspect-[16/11] md:aspect-auto md:min-h-[16rem]">
-              <img
-                src="/Servicio.jpg"
-                alt="Ministerio de adoración"
-                className="absolute inset-0 h-full w-full object-cover opacity-70"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/40 to-transparent" />
-            </div>
-            <div className="flex flex-col justify-center p-7 md:p-10">
-              <p className="text-xs uppercase tracking-[0.22em] text-brass-soft">
-                Lanzamientos originales
-              </p>
-              <h3 className="mt-3 font-display text-2xl md:text-3xl">
-                Música que abre espacio para Su presencia
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-white/70 md:text-base">
-                Escucha nuestros covers y lanzamientos originales, o mira las sesiones de
-                adoración aquí mismo sin salir del sitio.
-              </p>
-            </div>
-          </div>
-        </Reveal>
-
         <div className="mx-auto mt-10 flex w-full max-w-5xl items-center justify-between gap-4">
           <p className="text-sm uppercase tracking-[0.2em] text-ink/45">Videos de adoración</p>
           <div className="flex gap-2">

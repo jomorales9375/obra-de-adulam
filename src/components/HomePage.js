@@ -139,83 +139,16 @@ const HomePage = () => {
             </Link>
           </Reveal>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-paper" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-ink" />
       </section>
 
-      {/* 5. Community & ministries */}
-      <section className="relative bg-paper py-20 md:py-28">
-        <div className="container-site">
-          <Reveal className="mb-14 max-w-3xl">
-            <p className="eyebrow">Comunidad y ministerios</p>
-            <h2 className="display mt-4 text-display-md">
-              Fe que se vive juntos.
-            </h2>
-            <p className="mt-5 max-w-2xl text-lg text-ink/65">
-              Desde la adoración hasta el servicio, cada ministerio es una puerta para
-              pertenecer, crecer y bendecir a otros.
-            </p>
-          </Reveal>
-
-          <div className="grid gap-5 md:grid-cols-12 md:gap-6">
-            <Reveal className="media-zoom relative min-h-[22rem] md:col-span-7 md:min-h-[30rem]">
-              <img
-                src="/Comunidad.jpg"
-                alt="Comunidad reunida en Obra de Adulam"
-                className="absolute inset-0 h-full w-full object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-8 md:p-10">
-                <h3 className="font-display text-3xl text-white md:text-4xl">Comunidad</h3>
-                <p className="mt-3 max-w-md text-white/75">
-                  Un hogar espiritual donde encontrarás amor, apoyo y crecimiento.
-                </p>
-              </div>
-            </Reveal>
-
-            <div className="grid gap-5 md:col-span-5">
-              <Reveal className="media-zoom relative min-h-[14rem]" delay={1}>
-                <img
-                  src="/Enseñanza.jpg"
-                  alt="Enseñanza bíblica"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
-                <div className="absolute bottom-0 left-0 p-7">
-                  <h3 className="font-display text-2xl text-white">Enseñanza</h3>
-                  <p className="mt-2 text-sm text-white/75">
-                    Sermones y estudios que forman discípulos maduros.
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal className="media-zoom relative min-h-[14rem]" delay={2}>
-                <img
-                  src="/Servicio.jpg"
-                  alt="Servicio y ministerio"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
-                <div className="absolute bottom-0 left-0 p-7">
-                  <h3 className="font-display text-2xl text-white">Servicio</h3>
-                  <p className="mt-2 text-sm text-white/75">
-                    Oportunidades para servir a Dios y a la comunidad.
-                  </p>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Latest services (YouTube) */}
+      {/* 5. Latest services (YouTube) */}
       <LatestServicesSection />
 
-      {/* 7. Worship & music (YouTube playlist) */}
+      {/* 6. Worship & music (YouTube playlist) */}
       <WorshipMusicSection />
 
-      {/* 8. Events */}
+      {/* 7. Events */}
       <section className="relative bg-paper py-20 md:py-28">
         <div className="container-site">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
@@ -263,7 +196,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* 9. Invitation */}
+      {/* 8. Invitation */}
       <section className="relative overflow-hidden bg-ink text-white">
         <div className="absolute inset-0">
           <img
