@@ -87,6 +87,42 @@ export function isSafeCheckoutUrl(url) {
   }
 }
 
+export function imageKey(url) {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return String(url).split('?')[0];
+  }
+}
+
+export function imageForSelection(product, selected) {
+  const variant = findVariant(product, selected);
+  if (variant?.image?.url) return variant.image;
+
+  const colorOption = (product?.options || []).find((option) => optionKind(option.name) === 'color');
+  if (colorOption) {
+    const colorValue = selected?.[colorOption.name];
+    const sibling = (product?.variants?.nodes || []).find(
+      (item) =>
+        item.image?.url &&
+        (item.selectedOptions || []).some(
+          (option) => option.name === colorOption.name && option.value === colorValue
+        )
+    );
+    return sibling?.image?.url ? sibling.image : null;
+  }
+
+  return variant?.image?.url ? variant.image : product?.featuredImage || null;
+}
+
+export function galleryIndexForImage(images, image) {
+  if (!image?.url || !Array.isArray(images)) return -1;
+  const key = imageKey(image.url);
+  return images.findIndex((item) => imageKey(item?.url) === key);
+}
+
 export function variantLabel(variant) {
   const options = variant?.selectedOptions || [];
   if (!options.length) return variant?.title || '';

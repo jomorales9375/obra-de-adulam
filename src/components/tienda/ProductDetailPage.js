@@ -5,7 +5,11 @@ import { useCart } from '../../store/CartContext';
 import {
   findVariant,
   formatMoney,
+  galleryIndexForImage,
+  imageForSelection,
+  imageKey,
   initialSelection,
+  optionKind,
   sanitizeDescription,
   shopifyImage,
   shopifyRequest,
@@ -21,7 +25,7 @@ const ProductDetailPage = () => {
   const [state, setState] = useState({ status: 'loading' });
   const [selected, setSelected] = useState({});
   const [quantity, setQuantity] = useState(1);
-  const [imageIndex, setImageIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(null);
   const [lightbox, setLightbox] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -29,7 +33,7 @@ const ProductDetailPage = () => {
   useEffect(() => {
     let cancelled = false;
     setState({ status: 'loading' });
-    setImageIndex(0);
+    setImageIndex(null);
     setQuantity(1);
     (async () => {
       try {
@@ -65,7 +69,20 @@ const ProductDetailPage = () => {
     : product?.featuredImage
       ? [product.featuredImage]
       : [];
-  const current = images[imageIndex] || images[0];
+  const colorOption = product?.options?.find((option) => optionKind(option.name) === 'color');
+  const selectedColor = colorOption ? selected[colorOption.name] || '' : '';
+  const selectionImage = product ? imageForSelection(product, selected) : null;
+  const selectionIndex = galleryIndexForImage(images, selectionImage);
+  const current =
+    imageIndex == null
+      ? selectionIndex >= 0
+        ? images[selectionIndex]
+        : selectionImage
+      : images[imageIndex] || null;
+
+  useEffect(() => {
+    setImageIndex(null);
+  }, [product?.id, selectedColor]);
   const variant = product ? findVariant(product, selected) : null;
   const price = variant?.price || product?.priceRange?.minVariantPrice;
   const compare = variant?.compareAtPrice;
@@ -78,14 +95,24 @@ const ProductDetailPage = () => {
         setLightbox(false);
         setZoomed(false);
       }
-      if (event.key === 'ArrowRight') setImageIndex((index) => (images.length ? (index + 1) % images.length : 0));
+      if (event.key === 'ArrowRight') {
+        setImageIndex((index) => {
+          if (!images.length) return index;
+          const from = index == null ? Math.max(0, selectionIndex) : index;
+          return (from + 1) % images.length;
+        });
+      }
       if (event.key === 'ArrowLeft') {
-        setImageIndex((index) => (images.length ? (index - 1 + images.length) % images.length : 0));
+        setImageIndex((index) => {
+          if (!images.length) return index;
+          const from = index == null ? Math.max(0, selectionIndex) : index;
+          return (from - 1 + images.length) % images.length;
+        });
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [lightbox, images.length]);
+  }, [lightbox, images.length, selectionIndex]);
 
   return (
     <div className="tienda-page">
@@ -138,20 +165,26 @@ const ProductDetailPage = () => {
                     aria-label={`Ampliar imagen de ${product.title}`}
                   >
                     <img
+                      key={current.url}
+                      className="tienda-gallery-image"
                       src={shopifyImage(current.url, 1200)}
                       alt={current.altText || product.title}
                       width={current.width || 1200}
                       height={current.height || 1500}
                     />
                   </button>
-                ) : null}
+                ) : (
+                  <div className="tienda-gallery-main tienda-gallery-missing" role="img" aria-label={`No hay imagen para el color seleccionado de ${product.title}`}>
+                    No hay imagen para este color
+                  </div>
+                )}
                 {images.length > 1 ? (
                   <div className="tienda-thumbs" aria-label="Imágenes del producto">
                     {images.map((image, index) => (
                       <button
                         key={`${image.url}-${index}`}
                         type="button"
-                        aria-current={index === imageIndex ? 'true' : undefined}
+                        aria-current={current?.url && imageKey(image.url) === imageKey(current.url) ? 'true' : undefined}
                         aria-label={`Ver imagen ${index + 1} de ${product.title}`}
                         onClick={() => setImageIndex(index)}
                       >
@@ -261,7 +294,12 @@ const ProductDetailPage = () => {
                 type="button"
                 className="tienda-lightbox-nav prev"
                 aria-label="Imagen anterior"
-                onClick={() => setImageIndex((index) => (index - 1 + images.length) % images.length)}
+                onClick={() =>
+                  setImageIndex((index) => {
+                    const from = index == null ? Math.max(0, selectionIndex) : index;
+                    return (from - 1 + images.length) % images.length;
+                  })
+                }
               >
                 ‹
               </button>
@@ -269,7 +307,12 @@ const ProductDetailPage = () => {
                 type="button"
                 className="tienda-lightbox-nav next"
                 aria-label="Imagen siguiente"
-                onClick={() => setImageIndex((index) => (index + 1) % images.length)}
+                onClick={() =>
+                  setImageIndex((index) => {
+                    const from = index == null ? Math.max(0, selectionIndex) : index;
+                    return (from + 1) % images.length;
+                  })
+                }
               >
                 ›
               </button>

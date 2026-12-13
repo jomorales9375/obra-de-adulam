@@ -4,6 +4,7 @@ import { useCart } from '../../store/CartContext';
 import {
   findVariant,
   formatMoney,
+  imageForSelection,
   initialSelection,
   shopifyImage,
 } from '../../store/shopifyApi';
@@ -16,7 +17,7 @@ const QuickPreview = ({ product, onClose }) => {
   const closeRef = useRef(null);
   const dialogRef = useRef(null);
   const variant = findVariant(product, selected);
-  const image = variant?.image || product.featuredImage;
+  const image = imageForSelection(product, selected);
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -61,9 +62,16 @@ const QuickPreview = ({ product, onClose }) => {
         onMouseDown={(event) => event.stopPropagation()}
       >
         {image?.url ? (
-          <img src={shopifyImage(image.url, 800)} alt={image.altText || product.title} />
+          <img
+            key={image.url}
+            className="tienda-gallery-image"
+            src={shopifyImage(image.url, 800)}
+            alt={image.altText || product.title}
+          />
         ) : (
-          <div />
+          <div className="tienda-gallery-missing" role="img" aria-label={`No hay imagen para el color seleccionado de ${product.title}`}>
+            No hay imagen para este color
+          </div>
         )}
         <div className="tienda-modal-body">
           <h2 id="vista-rapida-titulo" className="font-display text-3xl font-medium">

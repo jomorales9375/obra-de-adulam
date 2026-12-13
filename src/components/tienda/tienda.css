@@ -278,6 +278,25 @@
   object-fit: cover;
 }
 
+.tienda-gallery-image {
+  animation: tienda-image-in 220ms ease;
+}
+
+@keyframes tienda-image-in {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.tienda-gallery-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  color: rgba(2, 21, 38, 0.62);
+  text-align: center;
+  cursor: default;
+}
+
 .tienda-thumbs {
   display: flex;
   gap: 0.45rem;
@@ -621,7 +640,8 @@
   .tienda-modal-card { grid-template-columns: 0.9fr 1.1fr; }
 }
 
-.tienda-modal-card img {
+.tienda-modal-card img,
+.tienda-modal-card .tienda-gallery-missing {
   width: 100%;
   height: 100%;
   max-height: 22rem;
@@ -639,6 +659,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tienda-card-media img,
+  .tienda-gallery-image,
   .tienda-drawer,
   .tienda-drawer-backdrop,
   .tienda-lightbox img,
