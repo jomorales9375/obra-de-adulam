@@ -51,6 +51,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/shopify"
+  to = "/.netlify/functions/shopify"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

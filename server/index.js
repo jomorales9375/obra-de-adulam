@@ -2,6 +2,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const express = require('express');
+const { handleAction } = require('./shopifyStorefront');
 const {
   DEFAULT_CONFIG,
   getServicesMedia,
@@ -27,7 +28,7 @@ app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Accept, Content-Type');
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
@@ -46,6 +47,22 @@ function getConfig() {
     testimonialsPlaylistId: process.env.YOUTUBE_TESTIMONIALS_PLAYLIST_ID || '',
   };
 }
+
+app.use(express.json({ limit: '32kb' }));
+
+app.post('/api/shopify', async (req, res) => {
+  const forwarded = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')
+    .split(',')[0]
+    .trim()
+    .slice(0, 64);
+  try {
+    const result = await handleAction(req.body || {}, forwarded);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(result.status).json(result.body);
+  } catch {
+    res.status(502).json({ configured: true, available: false, reason: 'unavailable' });
+  }
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({

@@ -3,6 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { CHURCH } from '../config/church';
 import MEDIA_CONFIG from '../config/media';
 import ChurchStructuredData from './ChurchStructuredData';
+import BagButton from './tienda/BagButton';
+import CartDrawer from './tienda/CartDrawer';
+import './tienda/tienda.css';
 
 const GIVE_LINKS = [
   { path: '/donate', label: 'Diezmos y Ofrendas' },
@@ -16,6 +19,8 @@ const Layout = ({ children }) => {
   const [mobileGiveOpen, setMobileGiveOpen] = useState(false);
   const giveRef = useRef(null);
   const giveButtonRef = useRef(null);
+  const giveCloseTimer = useRef(null);
+  const giveItemRefs = useRef([]);
   const location = useLocation();
 
   const isActive = useCallback(
@@ -35,6 +40,7 @@ const Layout = ({ children }) => {
       { path: '/events', label: 'Eventos' },
       { path: '/prayer', label: 'Oración' },
       { path: '/visit', label: 'Visítanos' },
+      { path: '/tienda', label: 'Tienda' },
       { path: '/donate', label: 'Dar' },
     ],
     []
@@ -87,6 +93,77 @@ const Layout = ({ children }) => {
     return undefined;
   }, [location.pathname, location.hash]);
 
+  const clearGiveCloseTimer = useCallback(() => {
+    if (giveCloseTimer.current) {
+      window.clearTimeout(giveCloseTimer.current);
+      giveCloseTimer.current = null;
+    }
+  }, []);
+
+  const openGiveMenu = useCallback(() => {
+    clearGiveCloseTimer();
+    setGiveOpen(true);
+  }, [clearGiveCloseTimer]);
+
+  const scheduleGiveClose = useCallback(() => {
+    clearGiveCloseTimer();
+    giveCloseTimer.current = window.setTimeout(() => {
+      setGiveOpen(false);
+      giveCloseTimer.current = null;
+    }, 180);
+  }, [clearGiveCloseTimer]);
+
+  useEffect(() => () => clearGiveCloseTimer(), [clearGiveCloseTimer]);
+
+  const focusGiveItem = useCallback((index) => {
+    const items = giveItemRefs.current.filter(Boolean);
+    if (!items.length) return;
+    const next = (index + items.length) % items.length;
+    items[next]?.focus();
+  }, []);
+
+  const onGiveButtonKeyDown = useCallback(
+    (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openGiveMenu();
+        window.requestAnimationFrame(() => focusGiveItem(0));
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        openGiveMenu();
+        window.requestAnimationFrame(() => focusGiveItem(GIVE_LINKS.length - 1));
+      } else if (event.key === 'Escape') {
+        setGiveOpen(false);
+      }
+    },
+    [focusGiveItem, openGiveMenu]
+  );
+
+  const onGiveMenuKeyDown = useCallback(
+    (event) => {
+      const items = giveItemRefs.current.filter(Boolean);
+      const current = items.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        focusGiveItem(current + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        focusGiveItem(current - 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        focusGiveItem(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        focusGiveItem(items.length - 1);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        setGiveOpen(false);
+        giveButtonRef.current?.focus();
+      }
+    },
+    [focusGiveItem]
+  );
+
   useEffect(() => {
     if (!giveOpen) return undefined;
     const onPointerDown = (event) => {
@@ -134,7 +211,8 @@ const Layout = ({ children }) => {
     isScrolled ||
     isMenuOpen ||
     location.pathname === '/' ||
-    location.pathname === '/ayuda-al-necesitado';
+    location.pathname === '/ayuda-al-necesitado' ||
+    location.pathname.startsWith('/tienda');
 
   return (
     <div className="site-shell">
@@ -196,8 +274,8 @@ const Layout = ({ children }) => {
                     key={item.path}
                     ref={giveRef}
                     className="relative"
-                    onMouseEnter={() => setGiveOpen(true)}
-                    onMouseLeave={() => setGiveOpen(false)}
+                    onMouseEnter={openGiveMenu}
+                    onMouseLeave={scheduleGiveClose}
                   >
                     <button
                       ref={giveButtonRef}
@@ -212,13 +290,15 @@ const Layout = ({ children }) => {
                             : 'text-white/70 hover:text-white'
                       }`}
                       aria-expanded={giveOpen}
-                      aria-haspopup="true"
+                      aria-haspopup="menu"
                       aria-controls="menu-dar"
+                      onKeyDown={onGiveButtonKeyDown}
                       onClick={(event) => {
                         if (event.detail === 0) {
                           setGiveOpen((open) => !open);
                           return;
                         }
+                        clearGiveCloseTimer();
                         setGiveOpen(true);
                       }}
                     >
@@ -230,12 +310,22 @@ const Layout = ({ children }) => {
                       />
                     </button>
                     {giveOpen && (
-                      <div id="menu-dar" className="aan-nav-panel" role="menu" aria-label="Dar">
-                        {GIVE_LINKS.map((link) => (
+                      <div
+                        id="menu-dar"
+                        className="aan-nav-panel"
+                        role="menu"
+                        aria-label="Dar"
+                        onKeyDown={onGiveMenuKeyDown}
+                      >
+                        {GIVE_LINKS.map((link, index) => (
                           <Link
                             key={link.path}
+                            ref={(node) => {
+                              giveItemRefs.current[index] = node;
+                            }}
                             to={link.path}
                             role="menuitem"
+                            tabIndex={0}
                             aria-current={location.pathname === link.path ? 'page' : undefined}
                             onClick={() => setGiveOpen(false)}
                           >
@@ -277,13 +367,16 @@ const Layout = ({ children }) => {
               >
                 Planifica Tu Visita
               </Link>
+              <span className={solidNav ? 'text-ink' : 'text-white'}>
+                <BagButton />
+              </span>
             </nav>
 
-            <button
-              type="button"
-              className={`relative z-[80] flex h-11 w-11 items-center justify-center xl:hidden ${
-                solidNav ? 'text-ink' : 'text-white'
-              }`}
+            <div className={`relative z-[80] flex items-center xl:hidden ${solidNav ? 'text-ink' : 'text-white'}`}>
+              <BagButton />
+              <button
+                type="button"
+                className="relative flex h-11 w-11 items-center justify-center"
               onClick={toggleMenu}
               aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={isMenuOpen}
@@ -306,7 +399,8 @@ const Layout = ({ children }) => {
                   }`}
                 />
               </div>
-            </button>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -400,6 +494,7 @@ const Layout = ({ children }) => {
       <main id="contenido-principal" className="flex-grow" tabIndex={-1}>
         {children}
       </main>
+      <CartDrawer />
 
       <footer className="relative overflow-hidden bg-ink text-white">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(3,52,110,0.45),transparent_55%)]" />

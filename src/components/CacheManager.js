@@ -8,6 +8,11 @@ const CacheManager = () => {
   useEffect(() => {
     // Show cache manager if user holds Ctrl+Shift+C
     const handleKeyDown = (e) => {
+      const target = e.target;
+      const tag = target && target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
       if (e.ctrlKey && e.shiftKey && e.key === 'C') {
         setIsVisible(true);
       }

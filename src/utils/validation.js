@@ -1,16 +1,24 @@
 import { VALIDATION_PATTERNS } from '../config/security';
 
 // Input sanitization
-export const sanitizeInput = (input) => {
+export const sanitizeInput = (input, { trim = false } = {}) => {
   if (typeof input !== 'string') return input;
-  
-  // Remove potentially dangerous characters
-  return input
+
+  // Keep spaces while the person is typing. Trim only when a caller asks for it.
+  const cleaned = input
     .replace(/[<>]/g, '') // Remove < and > to prevent XSS
     .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+=/gi, '') // Remove event handlers
-    .trim();
+    .replace(/on\w+=/gi, ''); // Remove event handlers
+
+  return trim ? cleaned.trim() : cleaned;
 };
+
+export const buildContactEmailData = (formData) => ({
+  from_name: sanitizeInput(formData.name || '', { trim: true }),
+  from_email: sanitizeInput(formData.email || '', { trim: true }),
+  subject: sanitizeInput(formData.subject || '') || 'Consulta desde el sitio web',
+  message: typeof formData.message === 'string' ? formData.message : '',
+});
 
 // Email validation
 export const validateEmail = (email) => {
