@@ -1578,3 +1578,31 @@
     transition: none;
   }
 }
+
+/* Phone widths: the mission frame's 18rem minimum height, combined with
+   the 16/10 aspect ratio, was transferring into a 460.8px minimum width.
+   Keep those photos and their parents within the available column. */
+@media (max-width: 767px) {
+  .aan-mission-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aan-mission-pair > article,
+  .aan-mission-photo,
+  .aan-mission-photo picture {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .aan-mission-photo .aan-photo-frame,
+  .aan-mission-photo img {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .aan-mission-photo img {
+    height: auto;
+  }
+}
