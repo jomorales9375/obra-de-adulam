@@ -153,10 +153,22 @@ function colorDistance(a, b) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
+function referenceColor(sample) {
+  if (!sample) return null;
+  if (sample.cornerWhite < 0.75 && sample.side && sample.sideCount >= 12) return sample.side;
+  return sample.garment || sample.shirt || null;
+}
+
+function candidateColor(sample) {
+  if (!sample) return null;
+  return sample.garment || sample.shirt || null;
+}
+
 export function backImageFromSamples(images, frontImage, samples) {
   if (!frontImage?.url || !samples) return null;
   const frontSample = samples[imageKey(frontImage.url)];
-  if (!frontSample) return null;
+  const frontColor = referenceColor(frontSample);
+  if (!frontColor) return null;
   const frontKey = imageKey(frontImage.url);
   const candidates = (images || []).filter((image) => {
     const sample = samples[imageKey(image.url)];
@@ -164,10 +176,10 @@ export function backImageFromSamples(images, frontImage, samples) {
     return sample.cornerWhite >= 0.75 && sample.variance >= 1200;
   });
   let best = null;
-  let bestDistance = 80;
+  let bestDistance = 22;
   candidates.forEach((image) => {
     const sample = samples[imageKey(image.url)];
-    const distance = colorDistance(frontSample.shirt, sample.shirt);
+    const distance = colorDistance(frontColor, candidateColor(sample));
     if (distance < bestDistance) {
       best = image;
       bestDistance = distance;
@@ -214,6 +226,18 @@ export function readImageSample(url) {
           if (!list.length) return [0, 0, 0];
           return [0, 1, 2].map((channel) => list.reduce((sum, pixel) => sum + pixel[channel], 0) / list.length);
         };
+        const region = (x0, y0, x1, y1) => {
+          const list = [];
+          for (let y = y0; y < y1; y += 1) {
+            for (let x = x0; x < x1; x += 1) {
+              const pixel = at(x, y);
+              if (!isWhite(pixel)) list.push(pixel);
+            }
+          }
+          return list;
+        };
+        const garmentPixels = region(28, 52, 52, 72);
+        const sidePixels = region(18, 30, 28, 62);
         const centerAverage = average(center);
         const variance =
           center.reduce(
@@ -224,7 +248,14 @@ export function readImageSample(url) {
               (pixel[2] - centerAverage[2]) ** 2,
             0
           ) / Math.max(1, center.length);
-        resolve({ cornerWhite, variance, shirt: average(shirt) });
+        resolve({
+          cornerWhite,
+          variance,
+          shirt: average(shirt),
+          garment: average(garmentPixels),
+          side: average(sidePixels),
+          sideCount: sidePixels.length,
+        });
       } catch {
         resolve(null);
       }
