@@ -7,6 +7,7 @@ import {
   validateEmail,
   validateName,
   checkRateLimit,
+  buildContactEmailData,
 } from '../utils/validation';
 import PageHero from './PageHero';
 import Reveal from './Reveal';
@@ -29,7 +30,7 @@ const VisitUsPage = () => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!validateName(formData.name)) {
+    if (!validateName(formData.name.trim())) {
       newErrors.name = 'Por favor ingresa un nombre válido (2-50 caracteres)';
     }
     if (!formData.email || !validateEmail(formData.email)) {
@@ -83,12 +84,7 @@ const VisitUsPage = () => {
         );
       }
 
-      const emailData = {
-        from_name: formData.name,
-        from_email: formData.email,
-        subject: formData.subject || 'Consulta desde el sitio web',
-        message: formData.message,
-      };
+      const emailData = buildContactEmailData(formData);
 
       await emailjs.send(
         SECURITY_CONFIG.EMAILJS.SERVICE_ID,

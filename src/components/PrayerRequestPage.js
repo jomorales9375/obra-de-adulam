@@ -31,7 +31,7 @@ const PrayerRequestPage = () => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!validateName(formData.name)) {
+    if (!validateName(formData.name.trim())) {
       newErrors.name = 'Por favor ingresa un nombre válido (2-50 caracteres)';
     }
     if (!formData.email || !validateEmail(formData.email)) {
@@ -94,8 +94,8 @@ const PrayerRequestPage = () => {
       }
 
       const emailData = {
-        name: formData.name,
-        email: formData.email,
+        name: sanitizeInput(formData.name, { trim: true }),
+        email: sanitizeInput(formData.email, { trim: true }),
         phone: formData.phone || 'No proporcionado',
         requestType: formData.requestType,
         prayerRequest: formData.prayerRequest,
@@ -106,13 +106,13 @@ const PrayerRequestPage = () => {
           hour: '2-digit',
           minute: '2-digit',
         }),
-        user_name: formData.name,
-        user_email: formData.email,
+        user_name: sanitizeInput(formData.name, { trim: true }),
+        user_email: sanitizeInput(formData.email, { trim: true }),
         user_phone: formData.phone || 'No proporcionado',
         message: formData.prayerRequest,
         subject: `Petición de Oración - ${formData.requestType}`,
-        from_name: formData.name,
-        from_email: formData.email,
+        from_name: sanitizeInput(formData.name, { trim: true }),
+        from_email: sanitizeInput(formData.email, { trim: true }),
       };
 
       await emailjs.send(

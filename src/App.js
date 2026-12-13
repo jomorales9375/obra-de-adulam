@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
+import { CartProvider } from './store/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import CacheManager from './components/CacheManager';
 import { useComponentPerformance } from './hooks/usePerformance';
@@ -16,6 +17,8 @@ const VisitUsPage = lazy(() => import('./components/VisitUsPage'));
 const EventDetailsPage = lazy(() => import('./components/EventDetailsPage'));
 const EventsListPage = lazy(() => import('./components/EventsListPage'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
+const TiendaPage = lazy(() => import('./components/tienda/TiendaPage'));
+const ProductDetailPage = lazy(() => import('./components/tienda/ProductDetailPage'));
 
 const LoadingSpinner = React.memo(() => {
   useComponentPerformance('LoadingSpinner');
@@ -43,6 +46,7 @@ const App = React.memo(() => {
   return (
     <ErrorBoundary>
       <Router>
+        <CartProvider>
         <Layout>
           <Suspense fallback={<LoadingSpinner />}>
             <Routes>
@@ -54,11 +58,14 @@ const App = React.memo(() => {
               <Route path="/visit" element={<VisitUsPage />} />
               <Route path="/events" element={<EventsListPage />} />
               <Route path="/events/:slug" element={<EventDetailsPage />} />
+              <Route path="/tienda" element={<TiendaPage />} />
+              <Route path="/tienda/:handle" element={<ProductDetailPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
           <CacheManager />
         </Layout>
+        </CartProvider>
       </Router>
     </ErrorBoundary>
   );

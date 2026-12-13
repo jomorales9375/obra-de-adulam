@@ -173,7 +173,7 @@
 
   .aan-nav-panel {
     position: absolute;
-    top: calc(100% + 0.4rem);
+    top: 100%;
     right: 0;
     min-width: 16.5rem;
     padding: 0.45rem;
@@ -181,6 +181,17 @@
     border: 1px solid rgba(2, 21, 38, 0.08);
     box-shadow: 0 18px 40px rgba(2, 21, 38, 0.1);
     z-index: 80;
+  }
+
+  /* Keep the previous visual offset while the pointer can travel into the menu. */
+  .aan-nav-panel::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.45rem;
+    height: 0.5rem;
+    background: transparent;
   }
 
   .aan-nav-panel a {
