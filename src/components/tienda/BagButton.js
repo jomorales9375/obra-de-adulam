@@ -1,16 +1,33 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCart } from '../../store/CartContext';
 
 const BagButton = ({ className = '' }) => {
   const { count, setOpen } = useCart();
+  const hasItems = count > 0;
+  const previousCount = useRef(count);
+  const [entering, setEntering] = useState(false);
+
+  useEffect(() => {
+    const wasEmpty = previousCount.current < 1;
+    previousCount.current = count;
+    if (hasItems && wasEmpty) setEntering(true);
+    if (!hasItems) setEntering(false);
+  }, [count, hasItems]);
+
   const label = count === 1 ? 'Bolsa, 1 artículo' : `Bolsa, ${count} artículos`;
 
   return (
     <button
       type="button"
-      className={`tienda-bag ${className}`.trim()}
-      aria-label={label}
-      onClick={() => setOpen(true)}
+      className={`tienda-bag ${hasItems ? 'is-visible' : 'is-empty'}${entering ? ' is-entering' : ''} ${className}`.trim()}
+      aria-label={hasItems ? label : undefined}
+      aria-hidden={hasItems ? undefined : true}
+      tabIndex={hasItems ? 0 : -1}
+      onClick={() => {
+        if (!hasItems) return;
+        setOpen(true);
+      }}
+      onAnimationEnd={() => setEntering(false)}
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
@@ -24,12 +41,16 @@ const BagButton = ({ className = '' }) => {
           strokeWidth="1.4"
         />
       </svg>
-      <span className="tienda-bag-count" aria-hidden="true">
-        {count}
-      </span>
-      <span className="sr-only" aria-live="polite">
-        {label}
-      </span>
+      {hasItems ? (
+        <span className="tienda-bag-count" aria-hidden="true">
+          {count}
+        </span>
+      ) : null}
+      {hasItems ? (
+        <span className="sr-only" aria-live="polite">
+          {label}
+        </span>
+      ) : null}
     </button>
   );
 };
