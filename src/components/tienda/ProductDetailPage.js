@@ -36,6 +36,7 @@ const ProductDetailPage = () => {
   const [view, setView] = useState('front');
   const [samples, setSamples] = useState(null);
   const swipeStart = useRef(null);
+  const swipeDirection = useRef(0);
   const swiped = useRef(false);
 
   useEffect(() => {
@@ -217,18 +218,34 @@ const ProductDetailPage = () => {
                     onTouchStart={(event) => {
                       const touch = event.changedTouches[0];
                       swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+                      swipeDirection.current = 0;
                       swiped.current = false;
+                    }}
+                    onTouchMove={(event) => {
+                      const touch = event.changedTouches[0];
+                      const start = swipeStart.current;
+                      if (!touch || !start || swipeDirection.current) return;
+                      const dx = touch.clientX - start.x;
+                      const dy = touch.clientY - start.y;
+                      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+                      swipeDirection.current = dx < 0 ? 1 : -1;
                     }}
                     onTouchEnd={(event) => {
                       const touch = event.changedTouches[0];
                       const start = swipeStart.current;
+                      const tracked = swipeDirection.current;
                       swipeStart.current = null;
-                      if (!touch || !start || images.length < 2) return;
-                      const dx = touch.clientX - start.x;
-                      const dy = touch.clientY - start.y;
-                      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+                      swipeDirection.current = 0;
+                      if (!start || images.length < 2) return;
+                      let direction = tracked;
+                      if (!direction && touch) {
+                        const dx = touch.clientX - start.x;
+                        const dy = touch.clientY - start.y;
+                        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) direction = dx < 0 ? 1 : -1;
+                      }
+                      if (!direction) return;
                       swiped.current = true;
-                      stepImage(dx < 0 ? 1 : -1);
+                      stepImage(direction);
                     }}
                     aria-label={`Ampliar imagen de ${product.title}`}
                   >
