@@ -13,6 +13,7 @@ const CACHE_DIR = IS_SERVERLESS
 
 const SERVICES_TTL_MS = 45 * 60 * 1000;
 const WORSHIP_TTL_MS = 45 * 60 * 1000;
+const TESTIMONIALS_TTL_MS = 45 * 60 * 1000;
 const LIVE_TTL_MS = 3 * 60 * 1000;
 const YT_API = 'https://www.googleapis.com/youtube/v3';
 
@@ -171,6 +172,31 @@ function emptyWorship(reason) {
   };
 }
 
+function emptyTestimonials(reason, configured = false) {
+  return {
+    source: 'empty',
+    configured,
+    videos: [],
+    cache: 'miss',
+    reason: reason || 'unavailable',
+  };
+}
+
+function normalizePlaylistId(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    const fromQuery = url.searchParams.get('list');
+    if (fromQuery) return fromQuery.trim();
+  } catch {
+    // A raw playlist id is expected.
+  }
+  const match = raw.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  if (match) return match[1];
+  return raw;
+}
+
 async function ytFetch(pathname, params, apiKey) {
   const url = new URL(`${YT_API}/${pathname}`);
   Object.entries(params).forEach(([key, value]) => {
@@ -227,6 +253,47 @@ async function getPlaylistVideoIds(apiKey, playlistId, maxResults = 25) {
     .filter(Boolean);
 }
 
+async function getAllPlaylistVideoIds(apiKey, playlistId, limit = 40) {
+  const ids = [];
+  let pageToken = '';
+  while (ids.length < limit) {
+    const data = await ytFetch(
+      'playlistItems',
+      {
+        part: 'contentDetails,snippet',
+        playlistId,
+        maxResults: String(Math.min(50, limit - ids.length)),
+        pageToken: pageToken || undefined,
+      },
+      apiKey
+    );
+    (data.items || []).forEach((item) => {
+      const id = item.contentDetails?.videoId || item.snippet?.resourceId?.videoId;
+      if (id) ids.push(id);
+    });
+    pageToken = data.nextPageToken || '';
+    if (!pageToken) break;
+  }
+  return ids.slice(0, limit);
+}
+
+async function detectOrientation(videoId) {
+  try {
+    const url = new URL('https://www.youtube.com/oembed');
+    url.searchParams.set('url', `https://www.youtube.com/watch?v=${videoId}`);
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('maxwidth', '480');
+    url.searchParams.set('maxheight', '480');
+    const response = await fetch(url);
+    if (!response.ok) return 'landscape';
+    const data = await response.json();
+    if (Number(data.height) > Number(data.width)) return 'portrait';
+    return 'landscape';
+  } catch {
+    return 'landscape';
+  }
+}
+
 async function getVideosByIds(apiKey, ids) {
   if (!ids.length) return [];
   const data = await ytFetch(
@@ -239,6 +306,36 @@ async function getVideosByIds(apiKey, ids) {
     apiKey
   );
   return (data.items || []).map(mapVideo);
+}
+
+async function getVideosByIdsInOrder(apiKey, ids) {
+  if (!ids.length) return [];
+  const videos = [];
+  for (let index = 0; index < ids.length; index += 50) {
+    const chunk = ids.slice(index, index + 50);
+    const data = await ytFetch(
+      'videos',
+      {
+        part: 'snippet,contentDetails,liveStreamingDetails,status',
+        id: chunk.join(','),
+        maxResults: String(chunk.length),
+      },
+      apiKey
+    );
+    (data.items || []).forEach((item) => {
+      const privacy = item.status?.privacyStatus || 'public';
+      // Unlisted playlist videos are valid testimonials. Private videos are not.
+      if (privacy === 'private') return;
+      videos.push({
+        ...mapVideo(item),
+        privacyStatus: privacy,
+        embeddable: item.status?.embeddable !== false,
+      });
+    });
+  }
+  const order = new Map(ids.map((id, index) => [id, index]));
+  videos.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return videos;
 }
 
 async function getCompletedLivestreams(apiKey, config, limit = 3) {
@@ -356,6 +453,81 @@ async function getServicesMedia(config = DEFAULT_CONFIG) {
   };
 }
 
+async function getTestimonialsMedia(config = DEFAULT_CONFIG) {
+  const playlistId = normalizePlaylistId(
+    config.testimonialsPlaylistId ||
+      process.env.YOUTUBE_TESTIMONIALS_PLAYLIST_ID ||
+      'PLPL5QAeKKkJQ'
+  );
+  if (!playlistId) {
+    return emptyTestimonials('missing_testimonials_playlist', false);
+  }
+
+  const cacheKey = `testimonials-${playlistId}`;
+  const cached = readCache(cacheKey, TESTIMONIALS_TTL_MS);
+  if (cached && Array.isArray(cached.data?.videos)) {
+    return { ...cached.data, source: 'youtube', cache: 'hit', configured: true };
+  }
+
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) {
+    const stale = readStaleCache(cacheKey);
+    if (stale?.data?.videos) {
+      return {
+        ...stale.data,
+        source: 'cache-stale',
+        cache: 'stale',
+        configured: true,
+        reason: 'missing_api_key',
+      };
+    }
+    return emptyTestimonials('missing_api_key', true);
+  }
+
+  try {
+    const ids = await getAllPlaylistVideoIds(apiKey, playlistId, 40);
+    const details = await getVideosByIdsInOrder(apiKey, ids);
+    const usable = details.filter(
+      (video) =>
+        video.id &&
+        video.title !== 'Private video' &&
+        video.title !== 'Deleted video' &&
+        typeof video.thumbnail === 'string' &&
+        /^https:\/\/(i\.ytimg\.com|img\.youtube\.com)\//.test(video.thumbnail)
+    );
+
+    const videos = [];
+    for (const video of usable) {
+      const orientation = await detectOrientation(video.id);
+      videos.push({
+        id: video.id,
+        title: video.title,
+        description: video.description,
+        publishedAt: video.publishedAt,
+        thumbnail: video.thumbnail,
+        orientation,
+        privacyStatus: video.privacyStatus || 'public',
+        embeddable: video.embeddable !== false,
+      });
+    }
+
+    const payload = { configured: true, videos };
+    writeCache(cacheKey, payload);
+    return { ...payload, source: 'youtube', cache: 'miss' };
+  } catch (error) {
+    const stale = readStaleCache(cacheKey);
+    if (stale?.data?.videos) {
+      return {
+        ...stale.data,
+        source: 'cache-stale',
+        cache: 'stale',
+        configured: true,
+      };
+    }
+    return emptyTestimonials('unavailable', true);
+  }
+}
+
 async function getWorshipMedia(config = DEFAULT_CONFIG) {
   const cached = readCache('worship', WORSHIP_TTL_MS);
   if (cached && hasRealVideos(cached.data)) {
@@ -399,6 +571,8 @@ module.exports = {
   DEFAULT_CONFIG,
   getServicesMedia,
   getWorshipMedia,
+  getTestimonialsMedia,
+  normalizePlaylistId,
   youtubeThumbnailUrl,
   emptyServices,
   emptyWorship,

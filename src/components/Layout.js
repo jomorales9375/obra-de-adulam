@@ -1,12 +1,21 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CHURCH } from '../config/church';
 import MEDIA_CONFIG from '../config/media';
 import ChurchStructuredData from './ChurchStructuredData';
 
+const GIVE_LINKS = [
+  { path: '/donate', label: 'Diezmos y Ofrendas' },
+  { path: '/ayuda-al-necesitado', label: 'Ayuda al Necesitado' },
+];
+
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [giveOpen, setGiveOpen] = useState(false);
+  const [mobileGiveOpen, setMobileGiveOpen] = useState(false);
+  const giveRef = useRef(null);
+  const giveButtonRef = useRef(null);
   const location = useLocation();
 
   const isActive = useCallback(
@@ -16,6 +25,8 @@ const Layout = ({ children }) => {
     },
     [location.pathname]
   );
+
+  const giveActive = isActive('/donate') || isActive('/ayuda-al-necesitado');
 
   const navigationItems = useMemo(
     () => [
@@ -49,8 +60,53 @@ const Layout = ({ children }) => {
 
   useEffect(() => {
     setIsMenuOpen(false);
+    setGiveOpen(false);
+    setMobileGiveOpen(false);
+    if (location.hash) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let attempts = 0;
+      let frame = 0;
+      const scrollToHash = () => {
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          return;
+        }
+        attempts += 1;
+        if (attempts < 20) {
+          frame = window.requestAnimationFrame(scrollToHash);
+        } else {
+          window.scrollTo(0, 0);
+        }
+      };
+      frame = window.requestAnimationFrame(scrollToHash);
+      return () => window.cancelAnimationFrame(frame);
+    }
     window.scrollTo(0, 0);
-  }, [location.pathname]);
+    return undefined;
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!giveOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (giveRef.current && !giveRef.current.contains(event.target)) {
+        setGiveOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setGiveOpen(false);
+        giveButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [giveOpen]);
 
   useEffect(() => {
     document.body.style.overflow = isMenuOpen ? 'hidden' : '';
@@ -74,7 +130,11 @@ const Layout = ({ children }) => {
 
   // Keep the homepage header readable over its light editorial hero, while
   // retaining the frosted state on scroll or when the mobile menu is open.
-  const solidNav = isScrolled || isMenuOpen || location.pathname === '/';
+  const solidNav =
+    isScrolled ||
+    isMenuOpen ||
+    location.pathname === '/' ||
+    location.pathname === '/ayuda-al-necesitado';
 
   return (
     <div className="site-shell">
@@ -130,29 +190,85 @@ const Layout = ({ children }) => {
               role="navigation"
               aria-label="Navegación principal"
             >
-              {navigationItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`relative px-3 py-2 font-sans text-[0.78rem] font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
-                    isActive(item.path)
-                      ? solidNav
-                        ? 'text-ocean'
-                        : 'text-white'
-                      : solidNav
-                        ? 'text-ink/60 hover:text-ink'
-                        : 'text-white/70 hover:text-white'
-                  }`}
-                  aria-current={isActive(item.path) ? 'page' : undefined}
-                >
-                  {item.label}
-                  <span
-                    className={`absolute bottom-0 left-3 right-3 h-px origin-left bg-current transition-transform duration-500 ease-cinematic ${
-                      isActive(item.path) ? 'scale-x-100' : 'scale-x-0'
+              {navigationItems.map((item) =>
+                item.path === '/donate' ? (
+                  <div
+                    key={item.path}
+                    ref={giveRef}
+                    className="relative"
+                    onMouseEnter={() => setGiveOpen(true)}
+                    onMouseLeave={() => setGiveOpen(false)}
+                  >
+                    <button
+                      ref={giveButtonRef}
+                      type="button"
+                      className={`relative px-3 py-2 font-sans text-[0.78rem] font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
+                        giveActive
+                          ? solidNav
+                            ? 'text-ocean'
+                            : 'text-white'
+                          : solidNav
+                            ? 'text-ink/60 hover:text-ink'
+                            : 'text-white/70 hover:text-white'
+                      }`}
+                      aria-expanded={giveOpen}
+                      aria-haspopup="true"
+                      aria-controls="menu-dar"
+                      onClick={(event) => {
+                        if (event.detail === 0) {
+                          setGiveOpen((open) => !open);
+                          return;
+                        }
+                        setGiveOpen(true);
+                      }}
+                    >
+                      Dar
+                      <span
+                        className={`absolute bottom-0 left-3 right-3 h-px origin-left bg-current transition-transform duration-500 ease-cinematic ${
+                          giveActive ? 'scale-x-100' : 'scale-x-0'
+                        }`}
+                      />
+                    </button>
+                    {giveOpen && (
+                      <div id="menu-dar" className="aan-nav-panel" role="menu" aria-label="Dar">
+                        {GIVE_LINKS.map((link) => (
+                          <Link
+                            key={link.path}
+                            to={link.path}
+                            role="menuitem"
+                            aria-current={location.pathname === link.path ? 'page' : undefined}
+                            onClick={() => setGiveOpen(false)}
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`relative px-3 py-2 font-sans text-[0.78rem] font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
+                      isActive(item.path)
+                        ? solidNav
+                          ? 'text-ocean'
+                          : 'text-white'
+                        : solidNav
+                          ? 'text-ink/60 hover:text-ink'
+                          : 'text-white/70 hover:text-white'
                     }`}
-                  />
-                </Link>
-              ))}
+                    aria-current={isActive(item.path) ? 'page' : undefined}
+                  >
+                    {item.label}
+                    <span
+                      className={`absolute bottom-0 left-3 right-3 h-px origin-left bg-current transition-transform duration-500 ease-cinematic ${
+                        isActive(item.path) ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
+                  </Link>
+                )
+              )}
               <Link
                 to="/visit"
                 className={`ml-3 btn ${
@@ -214,22 +330,58 @@ const Layout = ({ children }) => {
           }`}
         >
           <nav className="flex flex-1 flex-col gap-2" aria-label="Navegación móvil">
-            {navigationItems.map((item, index) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsMenuOpen(false)}
-                className={`border-b border-ink/10 py-4 font-display text-3xl transition-colors ${
-                  isActive(item.path) ? 'text-ocean' : 'text-ink hover:text-ocean'
-                }`}
-                style={{
-                  transitionDelay: isMenuOpen ? `${index * 40}ms` : '0ms',
-                }}
-                aria-current={isActive(item.path) ? 'page' : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navigationItems.map((item, index) =>
+              item.path === '/donate' ? (
+                <div key={item.path} className="border-b border-ink/10">
+                  <button
+                    type="button"
+                    className={`flex w-full items-center justify-between py-4 text-left font-display text-3xl transition-colors ${
+                      giveActive ? 'text-ocean' : 'text-ink hover:text-ocean'
+                    }`}
+                    aria-expanded={mobileGiveOpen}
+                    aria-controls="menu-dar-movil"
+                    onClick={() => setMobileGiveOpen((open) => !open)}
+                  >
+                    Dar
+                    <span className="font-sans text-2xl text-ocean" aria-hidden="true">
+                      {mobileGiveOpen ? '–' : '+'}
+                    </span>
+                  </button>
+                  {mobileGiveOpen && (
+                    <div id="menu-dar-movil" className="flex flex-col gap-1 pb-4">
+                      {GIVE_LINKS.map((link) => (
+                        <Link
+                          key={link.path}
+                          to={link.path}
+                          onClick={() => setIsMenuOpen(false)}
+                          className={`min-h-11 py-2 pl-1 font-sans text-lg ${
+                            location.pathname === link.path ? 'text-ocean' : 'text-ink/75'
+                          }`}
+                          aria-current={location.pathname === link.path ? 'page' : undefined}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`border-b border-ink/10 py-4 font-display text-3xl transition-colors ${
+                    isActive(item.path) ? 'text-ocean' : 'text-ink hover:text-ocean'
+                  }`}
+                  style={{
+                    transitionDelay: isMenuOpen ? `${index * 40}ms` : '0ms',
+                  }}
+                  aria-current={isActive(item.path) ? 'page' : undefined}
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
           </nav>
           <Link
             to="/visit"
@@ -290,16 +442,30 @@ const Layout = ({ children }) => {
             <div className="md:col-span-3">
               <p className="eyebrow text-brass-soft">Explorar</p>
               <ul className="mt-5 space-y-3">
-                {navigationItems.map((item) => (
-                  <li key={item.path}>
-                    <Link
-                      to={item.path}
-                      className="text-white/70 transition hover:text-white"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                {navigationItems.map((item) =>
+                  item.path === '/donate' ? (
+                    <li key={item.path}>
+                      <Link to="/donate" className="text-white/70 transition hover:text-white">
+                        Diezmos y Ofrendas
+                      </Link>
+                      <Link
+                        to="/ayuda-al-necesitado"
+                        className="mt-3 block text-white/70 transition hover:text-white"
+                      >
+                        Ayuda al Necesitado
+                      </Link>
+                    </li>
+                  ) : (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        className="text-white/70 transition hover:text-white"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  )
+                )}
               </ul>
             </div>
 

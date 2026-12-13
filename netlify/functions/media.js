@@ -2,6 +2,7 @@ const {
   DEFAULT_CONFIG,
   getServicesMedia,
   getWorshipMedia,
+  getTestimonialsMedia,
 } = require('../../server/youtubeService');
 
 function getConfig() {
@@ -12,6 +13,7 @@ function getConfig() {
       process.env.YOUTUBE_SERVICES_PLAYLIST_ID || DEFAULT_CONFIG.servicesPlaylistId,
     worshipPlaylistId:
       process.env.YOUTUBE_WORSHIP_PLAYLIST_ID || DEFAULT_CONFIG.worshipPlaylistId,
+    testimonialsPlaylistId: process.env.YOUTUBE_TESTIMONIALS_PLAYLIST_ID || '',
   };
 }
 
@@ -85,6 +87,11 @@ exports.handler = async (event) => {
 
     if (path.endsWith('/worship') || qs.type === 'worship') {
       const data = await getWorshipMedia(config);
+      return { statusCode: 200, headers, body: JSON.stringify(data) };
+    }
+
+    if (path.endsWith('/testimonials') || qs.type === 'testimonials') {
+      const data = await getTestimonialsMedia(config);
       return { statusCode: 200, headers, body: JSON.stringify(data) };
     }
 

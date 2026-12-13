@@ -7,6 +7,7 @@ export const ROUTES = [
   { path: '/prayer', priority: '0.9', changefreq: 'monthly', lastmod: TODAY },
   { path: '/visit', priority: '0.9', changefreq: 'monthly', lastmod: TODAY },
   { path: '/donate', priority: '0.8', changefreq: 'monthly', lastmod: TODAY },
+  { path: '/ayuda-al-necesitado', priority: '0.8', changefreq: 'monthly', lastmod: TODAY },
   { path: '/events', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   {
     path: '/events/visita-apostolica-2025',

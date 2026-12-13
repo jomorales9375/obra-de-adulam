@@ -10,6 +10,7 @@ import './App.css';
 const HomePage = lazy(() => import('./components/HomePage'));
 const AboutPage = lazy(() => import('./components/AboutPage'));
 const DonatePage = lazy(() => import('./components/DonatePage'));
+const AyudaAlNecesitadoPage = lazy(() => import('./components/AyudaAlNecesitadoPage'));
 const PrayerRequestPage = lazy(() => import('./components/PrayerRequestPage'));
 const VisitUsPage = lazy(() => import('./components/VisitUsPage'));
 const EventDetailsPage = lazy(() => import('./components/EventDetailsPage'));
@@ -48,6 +49,7 @@ const App = React.memo(() => {
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/donate" element={<DonatePage />} />
+              <Route path="/ayuda-al-necesitado" element={<AyudaAlNecesitadoPage />} />
               <Route path="/prayer" element={<PrayerRequestPage />} />
               <Route path="/visit" element={<VisitUsPage />} />
               <Route path="/events" element={<EventsListPage />} />
