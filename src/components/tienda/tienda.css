@@ -297,6 +297,33 @@
   cursor: default;
 }
 
+.tienda-view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-top: 0.85rem;
+}
+
+.tienda-view-toggle button {
+  min-height: 44px;
+  padding: 0.2rem 0.1rem 0.35rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: rgba(2, 21, 38, 0.58);
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.tienda-view-toggle button[aria-pressed="true"] {
+  color: #021526;
+  border-bottom-color: #b08d57;
+}
+
 .tienda-thumbs {
   display: flex;
   gap: 0.45rem;

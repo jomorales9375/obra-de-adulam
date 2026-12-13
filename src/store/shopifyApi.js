@@ -123,6 +123,117 @@ export function galleryIndexForImage(images, image) {
   return images.findIndex((item) => imageKey(item?.url) === key);
 }
 
+export function viewFromLabel(image) {
+  const text = `${image?.altText || ''}`.toLowerCase();
+  if (!text) return null;
+  if (/(espalda|trasera|posterior|\bback\b|\brear\b)/.test(text)) return 'back';
+  if (/(frente|frontal|delantera|\bfront\b)/.test(text)) return 'front';
+  return null;
+}
+
+function labelMentionsColor(image, color) {
+  if (!color) return true;
+  const text = `${image?.altText || ''}`.toLowerCase();
+  return text.includes(String(color).toLowerCase());
+}
+
+export function labeledViews(images, color) {
+  const list = Array.isArray(images) ? images : [];
+  const labeled = list.filter((image) => viewFromLabel(image));
+  if (!labeled.length) return null;
+  const forColor = labeled.filter((image) => labelMentionsColor(image, color));
+  const pool = forColor.length ? forColor : labeled;
+  const front = pool.find((image) => viewFromLabel(image) === 'front') || null;
+  const back = pool.find((image) => viewFromLabel(image) === 'back') || null;
+  return { front, back };
+}
+
+function colorDistance(a, b) {
+  if (!a || !b) return Number.POSITIVE_INFINITY;
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+export function backImageFromSamples(images, frontImage, samples) {
+  if (!frontImage?.url || !samples) return null;
+  const frontSample = samples[imageKey(frontImage.url)];
+  if (!frontSample) return null;
+  const frontKey = imageKey(frontImage.url);
+  const candidates = (images || []).filter((image) => {
+    const sample = samples[imageKey(image.url)];
+    if (!sample || imageKey(image.url) === frontKey) return false;
+    return sample.cornerWhite >= 0.75 && sample.variance >= 1200;
+  });
+  let best = null;
+  let bestDistance = 80;
+  candidates.forEach((image) => {
+    const sample = samples[imageKey(image.url)];
+    const distance = colorDistance(frontSample.shirt, sample.shirt);
+    if (distance < bestDistance) {
+      best = image;
+      bestDistance = distance;
+    }
+  });
+  return best;
+}
+
+export function readImageSample(url) {
+  return new Promise((resolve) => {
+    if (!url || typeof document === 'undefined') {
+      resolve(null);
+      return;
+    }
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 80;
+        canvas.height = 80;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0, 80, 80);
+        const pixels = context.getImageData(0, 0, 80, 80).data;
+        const at = (x, y) => {
+          const index = (y * 80 + x) * 4;
+          return [pixels[index], pixels[index + 1], pixels[index + 2]];
+        };
+        const isWhite = (pixel) => pixel[0] > 235 && pixel[1] > 235 && pixel[2] > 235;
+        const corners = [
+          [2, 2], [77, 2], [2, 77], [77, 77], [10, 10], [70, 10], [10, 70], [70, 70],
+        ];
+        const cornerWhite = corners.filter(([x, y]) => isWhite(at(x, y))).length / corners.length;
+        const shirt = [];
+        const center = [];
+        for (let y = 0; y < 80; y += 1) {
+          for (let x = 0; x < 80; x += 1) {
+            const pixel = at(x, y);
+            if (!isWhite(pixel)) shirt.push(pixel);
+            if (x >= 24 && x < 56 && y >= 22 && y < 62) center.push(pixel);
+          }
+        }
+        const average = (list) => {
+          if (!list.length) return [0, 0, 0];
+          return [0, 1, 2].map((channel) => list.reduce((sum, pixel) => sum + pixel[channel], 0) / list.length);
+        };
+        const centerAverage = average(center);
+        const variance =
+          center.reduce(
+            (sum, pixel) =>
+              sum +
+              (pixel[0] - centerAverage[0]) ** 2 +
+              (pixel[1] - centerAverage[1]) ** 2 +
+              (pixel[2] - centerAverage[2]) ** 2,
+            0
+          ) / Math.max(1, center.length);
+        resolve({ cornerWhite, variance, shirt: average(shirt) });
+      } catch {
+        resolve(null);
+      }
+    };
+    image.onerror = () => resolve(null);
+    image.src = shopifyImage(url, 160);
+  });
+}
+
 export function variantLabel(variant) {
   const options = variant?.selectedOptions || [];
   if (!options.length) return variant?.title || '';

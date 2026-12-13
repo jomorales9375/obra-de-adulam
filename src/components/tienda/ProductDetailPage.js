@@ -1,18 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Seo from '../Seo';
 import { useCart } from '../../store/CartContext';
 import {
+  backImageFromSamples,
   findVariant,
   formatMoney,
   galleryIndexForImage,
   imageForSelection,
   imageKey,
   initialSelection,
+  labeledViews,
   optionKind,
+  readImageSample,
   sanitizeDescription,
   shopifyImage,
   shopifyRequest,
+  viewFromLabel,
 } from '../../store/shopifyApi';
 import OptionPicker from './OptionPicker';
 import ProductCard from './ProductCard';
@@ -29,11 +33,17 @@ const ProductDetailPage = () => {
   const [lightbox, setLightbox] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [view, setView] = useState('front');
+  const [samples, setSamples] = useState(null);
+  const swipeStart = useRef(null);
+  const swiped = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     setState({ status: 'loading' });
     setImageIndex(null);
+    setView('front');
+    setSamples(null);
     setQuantity(1);
     (async () => {
       try {
@@ -72,17 +82,59 @@ const ProductDetailPage = () => {
   const colorOption = product?.options?.find((option) => optionKind(option.name) === 'color');
   const selectedColor = colorOption ? selected[colorOption.name] || '' : '';
   const selectionImage = product ? imageForSelection(product, selected) : null;
-  const selectionIndex = galleryIndexForImage(images, selectionImage);
+  const labeled = labeledViews(images, selectedColor);
+  const frontImage = labeled?.front || selectionImage;
+  const sampledBack = backImageFromSamples(images, frontImage, samples);
+  const backImage = labeled?.back || sampledBack;
+  const bothViews = Boolean(frontImage?.url && backImage?.url);
+  const viewImage = view === 'back' && backImage?.url ? backImage : frontImage;
+  const viewIndex = galleryIndexForImage(images, viewImage);
+  const selectionIndex = viewIndex >= 0 ? viewIndex : galleryIndexForImage(images, selectionImage);
   const current =
     imageIndex == null
-      ? selectionIndex >= 0
-        ? images[selectionIndex]
-        : selectionImage
+      ? viewImage || (selectionIndex >= 0 ? images[selectionIndex] : selectionImage)
       : images[imageIndex] || null;
 
   useEffect(() => {
     setImageIndex(null);
   }, [product?.id, selectedColor]);
+
+  useEffect(() => {
+    if (!product || labeledViews(images, selectedColor)) return undefined;
+    let cancelled = false;
+    (async () => {
+      const entries = await Promise.all(
+        images.map(async (image) => [imageKey(image.url), await readImageSample(image.url)])
+      );
+      if (cancelled) return;
+      const next = {};
+      entries.forEach(([key, sample]) => {
+        if (sample) next[key] = sample;
+      });
+      setSamples(next);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Image sampling depends on the loaded product gallery.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
+  const showImage = (index) => {
+    setImageIndex(index);
+    const image = images[index];
+    if (!image) return;
+    if (frontImage?.url && imageKey(image.url) === imageKey(frontImage.url)) setView('front');
+    if (backImage?.url && imageKey(image.url) === imageKey(backImage.url)) setView('back');
+    const labeledView = viewFromLabel(image);
+    if (labeledView) setView(labeledView);
+  };
+
+  const stepImage = (direction) => {
+    if (!images.length) return;
+    const from = imageIndex == null ? Math.max(0, selectionIndex) : imageIndex;
+    showImage((from + direction + images.length) % images.length);
+  };
   const variant = product ? findVariant(product, selected) : null;
   const price = variant?.price || product?.priceRange?.minVariantPrice;
   const compare = variant?.compareAtPrice;
@@ -95,24 +147,18 @@ const ProductDetailPage = () => {
         setLightbox(false);
         setZoomed(false);
       }
-      if (event.key === 'ArrowRight') {
-        setImageIndex((index) => {
-          if (!images.length) return index;
-          const from = index == null ? Math.max(0, selectionIndex) : index;
-          return (from + 1) % images.length;
-        });
-      }
-      if (event.key === 'ArrowLeft') {
-        setImageIndex((index) => {
-          if (!images.length) return index;
-          const from = index == null ? Math.max(0, selectionIndex) : index;
-          return (from - 1 + images.length) % images.length;
-        });
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        if (!images.length) return;
+        const from = imageIndex == null ? Math.max(0, selectionIndex) : imageIndex;
+        const next = event.key === 'ArrowRight'
+          ? (from + 1) % images.length
+          : (from - 1 + images.length) % images.length;
+        setImageIndex(next);
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [lightbox, images.length, selectionIndex]);
+  }, [lightbox, images.length, selectionIndex, imageIndex]);
 
   return (
     <div className="tienda-page">
@@ -161,7 +207,29 @@ const ProductDetailPage = () => {
                   <button
                     type="button"
                     className="tienda-gallery-main"
-                    onClick={() => setLightbox(true)}
+                    onClick={() => {
+                      if (swiped.current) {
+                        swiped.current = false;
+                        return;
+                      }
+                      setLightbox(true);
+                    }}
+                    onTouchStart={(event) => {
+                      const touch = event.changedTouches[0];
+                      swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+                      swiped.current = false;
+                    }}
+                    onTouchEnd={(event) => {
+                      const touch = event.changedTouches[0];
+                      const start = swipeStart.current;
+                      swipeStart.current = null;
+                      if (!touch || !start || images.length < 2) return;
+                      const dx = touch.clientX - start.x;
+                      const dy = touch.clientY - start.y;
+                      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+                      swiped.current = true;
+                      stepImage(dx < 0 ? 1 : -1);
+                    }}
                     aria-label={`Ampliar imagen de ${product.title}`}
                   >
                     <img
@@ -178,6 +246,30 @@ const ProductDetailPage = () => {
                     No hay imagen para este color
                   </div>
                 )}
+                {bothViews ? (
+                  <div className="tienda-view-toggle" role="group" aria-label="Vista del producto">
+                    <button
+                      type="button"
+                      aria-pressed={Boolean(current?.url && frontImage?.url && imageKey(current.url) === imageKey(frontImage.url))}
+                      onClick={() => {
+                        setView('front');
+                        setImageIndex(null);
+                      }}
+                    >
+                      Frente
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={Boolean(current?.url && backImage?.url && imageKey(current.url) === imageKey(backImage.url))}
+                      onClick={() => {
+                        setView('back');
+                        setImageIndex(null);
+                      }}
+                    >
+                      Espalda
+                    </button>
+                  </div>
+                ) : null}
                 {images.length > 1 ? (
                   <div className="tienda-thumbs" aria-label="Imágenes del producto">
                     {images.map((image, index) => (
@@ -186,7 +278,7 @@ const ProductDetailPage = () => {
                         type="button"
                         aria-current={current?.url && imageKey(image.url) === imageKey(current.url) ? 'true' : undefined}
                         aria-label={`Ver imagen ${index + 1} de ${product.title}`}
-                        onClick={() => setImageIndex(index)}
+                        onClick={() => showImage(index)}
                       >
                         <img src={shopifyImage(image.url, 180)} alt="" />
                       </button>
@@ -294,12 +386,7 @@ const ProductDetailPage = () => {
                 type="button"
                 className="tienda-lightbox-nav prev"
                 aria-label="Imagen anterior"
-                onClick={() =>
-                  setImageIndex((index) => {
-                    const from = index == null ? Math.max(0, selectionIndex) : index;
-                    return (from - 1 + images.length) % images.length;
-                  })
-                }
+                onClick={() => stepImage(-1)}
               >
                 ‹
               </button>
@@ -307,12 +394,7 @@ const ProductDetailPage = () => {
                 type="button"
                 className="tienda-lightbox-nav next"
                 aria-label="Imagen siguiente"
-                onClick={() =>
-                  setImageIndex((index) => {
-                    const from = index == null ? Math.max(0, selectionIndex) : index;
-                    return (from + 1) % images.length;
-                  })
-                }
+                onClick={() => stepImage(1)}
               >
                 ›
               </button>
