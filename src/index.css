@@ -163,6 +163,75 @@
     @apply relative overflow-hidden bg-ink text-white pt-32 pb-20 md:pt-40 md:pb-28;
   }
 
+  .form-submit-status:focus {
+    outline: none;
+  }
+
+  .form-submit-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid rgba(2, 21, 38, 0.08);
+    animation: form-status-in 220ms ease both;
+  }
+
+  .form-submit-status.is-success {
+    background: #f3faf6;
+    border-color: rgba(31, 122, 77, 0.28);
+    color: #021526;
+  }
+
+  .form-submit-status.is-error {
+    background: #fdf6f6;
+    border-color: rgba(153, 27, 27, 0.22);
+    color: #7f1d1d;
+  }
+
+  .form-submit-title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .form-submit-copy {
+    margin: 0.15rem 0 0;
+    line-height: 1.45;
+  }
+
+  .form-submit-status.is-error .form-submit-copy {
+    margin: 0;
+  }
+
+  .form-submit-check {
+    display: inline-flex;
+    margin-top: 0.1rem;
+  }
+
+  .form-submit-loading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .form-submit-spinner {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 999px;
+    animation: form-spin 0.7s linear infinite;
+  }
+
+  @keyframes form-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes form-status-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .input-field {
     @apply w-full border border-ink/15 bg-white px-4 py-3.5 font-sans text-ink placeholder:text-ink/35 transition duration-300 focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/20;
   }
@@ -303,5 +372,10 @@
   .btn,
   .link-underline::after {
     transition: none !important;
+  }
+
+  .form-submit-status,
+  .form-submit-spinner {
+    animation: none !important;
   }
 }

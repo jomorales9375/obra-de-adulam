@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import FormSubmitStatus, { SubmitButtonLabel } from './FormSubmitStatus';
 import { Link } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import { SECURITY_CONFIG } from '../config/security';
@@ -23,9 +24,9 @@ const VisitUsPage = () => {
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const submittingRef = useRef(false);
 
   const validateForm = () => {
     const newErrors = {};
@@ -66,12 +67,20 @@ const VisitUsPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     if (!validateForm()) return;
 
     const userIdentifier = formData.email || 'anonymous';
-    if (!checkRateLimit(userIdentifier, 5, 60000)) return;
+    if (!checkRateLimit(userIdentifier, 5, 60000)) {
+      setSubmitStatus('error');
+      setErrorMessage('Has enviado varios mensajes seguidos. Espera un momento e inténtalo de nuevo.');
+      return;
+    }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitStatus('');
+    setErrorMessage('');
 
     try {
       if (
@@ -86,33 +95,38 @@ const VisitUsPage = () => {
 
       const emailData = buildContactEmailData(formData);
 
-      await emailjs.send(
+      const response = await emailjs.send(
         SECURITY_CONFIG.EMAILJS.SERVICE_ID,
         SECURITY_CONFIG.EMAILJS.TEMPLATE_ID,
         emailData,
         SECURITY_CONFIG.EMAILJS.PUBLIC_KEY
       );
 
-      setShowSuccessModal(true);
+      if (!response || (typeof response.status === 'number' && response.status >= 300)) {
+        throw new Error('EmailJS no aceptó el mensaje');
+      }
+
       setFormData({ name: '', email: '', subject: '', message: '' });
       setErrors({});
+      setSubmitStatus('success');
     } catch (error) {
-      let userMessage = 'Error al enviar el mensaje. Por favor, intenta nuevamente.';
+      let userMessage = 'No pudimos enviar el mensaje. Revisa tu conexión e inténtalo de nuevo. Tus datos se conservaron.';
 
-      if (error.message.includes('no está configurado')) {
+      if (error.message && error.message.includes('no está configurado')) {
         userMessage =
-          'El formulario de contacto no está configurado. Por favor, contacta al administrador.';
+          'El formulario de contacto no está configurado. Por favor, contacta al administrador. Tus datos se conservaron.';
       } else if (error.status === 400) {
-        userMessage = 'Error en el formato del mensaje. Por favor, verifica la información.';
+        userMessage = 'No se pudo enviar el mensaje por un error de formato. Revisa la información e inténtalo de nuevo.';
       } else if (error.status === 401) {
-        userMessage = 'Error de autenticación. Por favor, contacta al administrador.';
+        userMessage = 'No se pudo enviar el mensaje por un error de autenticación. Por favor, contacta al administrador.';
       } else if (error.status === 404) {
-        userMessage = 'Servicio no encontrado. Por favor, contacta al administrador.';
+        userMessage = 'El servicio de envío no está disponible. Por favor, contacta al administrador.';
       }
 
       setErrorMessage(userMessage);
-      setShowErrorModal(true);
+      setSubmitStatus('error');
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -263,12 +277,15 @@ const VisitUsPage = () => {
                 {errors.message && <p className="mt-1 text-sm text-red-600">{errors.message}</p>}
               </div>
 
+              <FormSubmitStatus status={submitStatus} message={errorMessage} />
+
               <button
                 type="submit"
                 disabled={isSubmitting}
+                aria-busy={isSubmitting}
                 className="btn-primary w-full uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? 'Enviando...' : 'Enviar Mensaje'}
+                <SubmitButtonLabel submitting={isSubmitting} idleLabel="Enviar Mensaje" />
               </button>
             </form>
           </Reveal>
@@ -289,39 +306,6 @@ const VisitUsPage = () => {
         </Reveal>
       </section>
 
-      {showSuccessModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md border border-ink/10 bg-white p-8 text-center">
-            <h3 className="font-display text-3xl text-ink">¡Mensaje enviado!</h3>
-            <p className="mt-4 text-ink/65">
-              Tu mensaje ha sido enviado exitosamente. Te responderemos lo antes posible.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowSuccessModal(false)}
-              className="btn-primary mt-8 w-full uppercase tracking-[0.12em]"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
-      )}
-
-      {showErrorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md border border-ink/10 bg-white p-8 text-center">
-            <h3 className="font-display text-3xl text-ink">Error al enviar</h3>
-            <p className="mt-4 text-ink/65">{errorMessage}</p>
-            <button
-              type="button"
-              onClick={() => setShowErrorModal(false)}
-              className="btn-primary mt-8 w-full uppercase tracking-[0.12em]"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
