@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import HOME_HERO_MEDIA from '../config/homeHeroMedia';
 import './HomeHero.css';
@@ -7,6 +7,8 @@ const HomeHero = () => {
   const [ready, setReady] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const [collageFit, setCollageFit] = useState({ scale: 1, shift: 0 });
+  const collageRef = useRef(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,6 +36,54 @@ const HomeHero = () => {
       window.clearTimeout(timer);
       mediaQuery.removeEventListener?.('change', updateMotionPreference);
       window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const node = collageRef.current;
+    if (!node) return undefined;
+
+    const fitCollage = () => {
+      if (window.innerWidth < 1024) {
+        setCollageFit((current) => (current.scale === 1 && current.shift === 0 ? current : { scale: 1, shift: 0 }));
+        return;
+      }
+
+      const section = node.closest('section');
+      const inner = node.firstElementChild;
+      if (!section || !inner) return;
+
+      const previous = inner.style.transform;
+      inner.style.transform = 'none';
+      const sectionRect = section.getBoundingClientRect();
+      const innerRect = inner.getBoundingClientRect();
+      inner.style.transform = previous;
+
+      const topLimit = sectionRect.top + 92;
+      const bottomLimit = sectionRect.bottom - 28;
+      const available = bottomLimit - topLimit;
+      const needed = innerRect.height;
+      const scale = needed > available && available > 0 ? Math.min(1, available / needed) : 1;
+      const scaledHeight = needed * scale;
+      const centeredTop = topLimit + Math.max(0, (available - scaledHeight) / 2);
+      const shift = centeredTop - innerRect.top;
+
+      setCollageFit((current) => {
+        if (Math.abs(current.scale - scale) < 0.005 && Math.abs(current.shift - shift) < 0.5) return current;
+        return { scale, shift };
+      });
+    };
+
+    fitCollage();
+    const frame = window.requestAnimationFrame(fitCollage);
+    window.addEventListener('resize', fitCollage);
+    const images = [...node.querySelectorAll('img')];
+    images.forEach((image) => image.addEventListener('load', fitCollage));
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fitCollage);
+      images.forEach((image) => image.removeEventListener('load', fitCollage));
     };
   }, []);
 
@@ -125,8 +175,14 @@ const HomeHero = () => {
           </div>
 
           <div className="relative lg:self-stretch">
-            <div className="mx-auto max-w-2xl lg:-mr-12 lg:ml-auto lg:max-w-none xl:-mr-16 2xl:-mr-20">
-              <div className="grid grid-cols-[0.86fr_1.14fr] gap-3 sm:gap-4 lg:gap-4">
+            <div ref={collageRef} className="mx-auto max-w-2xl lg:-mr-12 lg:ml-auto lg:max-w-none xl:-mr-16 2xl:-mr-20">
+              <div
+                className="grid grid-cols-[0.86fr_1.14fr] gap-3 sm:gap-4 lg:gap-4"
+                style={{
+                  transform: `translateY(${collageFit.shift}px) scale(${collageFit.scale})`,
+                  transformOrigin: 'top right',
+                }}
+              >
                 <div
                   className="flex flex-col gap-3 pt-5 transition-transform duration-700 ease-cinematic sm:gap-4 sm:pt-8 lg:gap-4 lg:pt-10"
                   style={reduceMotion ? undefined : { transform: `translateY(${columnOffsets.left}px)` }}
