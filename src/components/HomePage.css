@@ -138,6 +138,12 @@ body:has(.home-editorial) .site-shell {
   background-image: linear-gradient(to bottom, rgba(16, 38, 56, 0), rgba(16, 38, 56, 0.28), #f8f5ef);
 }
 
+@media (max-width: 767px) {
+  .home-editorial > section:first-of-type .to-paper {
+    display: none;
+  }
+}
+
 .home-editorial > section:first-of-type figure.bg-sand-soft {
   background-color: #1a3346;
 }
