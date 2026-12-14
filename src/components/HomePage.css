@@ -55,15 +55,6 @@
   box-shadow: none;
 }
 
-.home-editorial .video-card-thumb img {
-  transform: scale(1.42);
-}
-
-.home-editorial .video-card:hover .video-card-thumb img,
-.home-editorial .video-card:focus-visible .video-card-thumb img {
-  transform: scale(1.48);
-}
-
 .home-events-photo img,
 .home-events-photo:hover img {
   object-position: 54% center;
