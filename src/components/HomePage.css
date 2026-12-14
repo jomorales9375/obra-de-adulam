@@ -38,7 +38,7 @@ body:has(.home-editorial) .site-shell {
 
 .home-editorial section.bg-sand-soft {
   background-color: #e7ddcc;
-  background-image: linear-gradient(180deg, #f6f2e9 0%, #e7ddcc 4.5rem, #e7ddcc calc(100% - 4.5rem), #f6f2e9 100%);
+  background-image: linear-gradient(180deg, #e7ddcc 0%, #e7ddcc calc(100% - 4.5rem), #f6f2e9 100%);
 }
 
 .home-editorial .bg-ink,
