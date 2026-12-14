@@ -59,13 +59,17 @@ const HomeHero = () => {
       const innerRect = inner.getBoundingClientRect();
       inner.style.transform = previous;
 
-      const topLimit = sectionRect.top + 92;
+      const topLimit = sectionRect.top + 96;
       const bottomLimit = sectionRect.bottom - 28;
       const available = bottomLimit - topLimit;
       const needed = innerRect.height;
       const scale = needed > available && available > 0 ? Math.min(1, available / needed) : 1;
       const scaledHeight = needed * scale;
-      const centeredTop = topLimit + Math.max(0, (available - scaledHeight) / 2);
+      const text = section.querySelector('h1')?.parentElement;
+      const textRect = text ? text.getBoundingClientRect() : null;
+      const textCenter = textRect ? textRect.top + textRect.height / 2 : topLimit + available / 2;
+      let centeredTop = textCenter - scaledHeight / 2;
+      centeredTop = Math.max(topLimit, Math.min(centeredTop, bottomLimit - scaledHeight));
       const shift = centeredTop - innerRect.top;
 
       setCollageFit((current) => {
@@ -144,10 +148,10 @@ const HomeHero = () => {
 
       <div className="absolute inset-x-0 top-0 z-[1] h-28 bg-gradient-to-b from-ink/62 via-ink/18 to-transparent lg:h-24 lg:from-ink/40 lg:via-ink/6" />
       <div className="container-site relative z-10">
-        <div className="grid items-center gap-8 pb-6 pt-28 md:gap-10 md:pb-10 md:pt-32 lg:min-h-[calc(100svh-1rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-10 lg:pb-8 lg:pt-24 xl:max-h-[54rem] xl:gap-14 xl:pb-10">
-          <div className="flex items-center lg:min-h-[34rem] xl:min-h-[38rem]">
+        <div className="grid items-center gap-8 pb-6 pt-28 md:gap-10 md:pb-10 md:pt-32 lg:h-[calc(100svh-1rem)] lg:max-h-[54rem] lg:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)] lg:gap-6 lg:pb-10 lg:pt-24 xl:gap-8">
+          <div className="flex items-center lg:min-h-[32rem]">
             <div
-              className={`max-w-[38rem] transition-all duration-1000 ease-cinematic ${
+              className={`home-hero-copy max-w-[38rem] transition-all duration-1000 ease-cinematic ${
                 ready || reduceMotion ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
               }`}
             >
@@ -161,12 +165,12 @@ const HomeHero = () => {
                 te invitan a crecer en fe.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link to="/visit" className="btn-primary !rounded-full !px-8 uppercase tracking-[0.14em]">
+                <Link to="/visit" className="btn-primary !rounded-full !px-8 uppercase tracking-[0.14em] lg:!px-5">
                   Planifica Tu Visita
                 </Link>
                 <Link
                   to="/about"
-                  className="btn-ghost !rounded-full !px-8 uppercase tracking-[0.14em]"
+                  className="btn-ghost !rounded-full !px-8 uppercase tracking-[0.14em] lg:!px-5"
                 >
                   Conoce Nuestra Historia
                 </Link>
@@ -174,13 +178,13 @@ const HomeHero = () => {
             </div>
           </div>
 
-          <div className="relative lg:self-stretch">
-            <div ref={collageRef} className="mx-auto max-w-2xl lg:-mr-12 lg:ml-auto lg:max-w-none xl:-mr-16 2xl:-mr-20">
+          <div className="relative flex items-center lg:self-stretch">
+            <div ref={collageRef} className="mx-auto w-full max-w-2xl lg:mx-0 lg:max-w-none">
               <div
                 className="grid grid-cols-[0.86fr_1.14fr] gap-3 sm:gap-4 lg:gap-4"
                 style={{
                   transform: `translateY(${collageFit.shift}px) scale(${collageFit.scale})`,
-                  transformOrigin: 'top right',
+                  transformOrigin: 'left top',
                 }}
               >
                 <div

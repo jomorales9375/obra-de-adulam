@@ -37,7 +37,7 @@ const HOME_HERO_MEDIA = {
       src: prayerMinistry,
       alt: 'Momento de oración y ministración en la congregación',
       frameClass: 'aspect-[3/4] sm:aspect-[0.74/1]',
-      objectClass: 'object-[58%_28%]',
+      objectClass: 'object-[58%_18%]',
       priority: 'high',
       focal: true,
     },

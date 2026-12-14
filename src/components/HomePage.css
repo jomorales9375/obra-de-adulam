@@ -384,7 +384,14 @@ body:has(.home-editorial) header .container-site {
 }
 
 .home-editorial > section:first-of-type .container-site {
-  max-width: 1600px;
+  max-width: 1320px;
+}
+
+@media (min-width: 1024px) {
+  .home-editorial .home-hero-copy {
+    position: relative;
+    top: -3.25rem;
+  }
 }
 
 .home-editorial .home-welcome .container-site {
