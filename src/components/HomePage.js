@@ -164,7 +164,7 @@ const HomePage = () => {
           </div>
 
           <Reveal className="mt-8 grid items-center gap-7 md:grid-cols-12 md:gap-8" delay={1}>
-            <div className="media-zoom relative aspect-[4/3] overflow-hidden bg-sand-soft md:col-span-6">
+            <div className="home-events-photo media-zoom relative aspect-[16/10] overflow-hidden bg-sand-soft md:col-span-6">
               <img
                 src="/Orange and Blue Modern Festive Worship Event Instagram Post.jpg"
                 alt="Eventos especiales de Obra de Adulam"
