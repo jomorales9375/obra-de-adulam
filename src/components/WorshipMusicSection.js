@@ -43,12 +43,12 @@ const WorshipMusicSection = () => {
 
   return (
     <section className="relative overflow-hidden bg-sand-soft">
-      <div className="container-site py-16 md:py-24">
-        <div className="grid items-end gap-8 lg:grid-cols-12">
+      <div className="container-site py-12 md:py-16">
+        <div className="grid items-end gap-4 lg:grid-cols-12">
           <Reveal className="lg:col-span-8">
             <p className="eyebrow">Adoración y música</p>
-            <h2 className="display mt-4 text-display-md">Adoración más allá del domingo.</h2>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink/70">
+            <h2 className="display mt-3 text-[clamp(1.85rem,3.2vw,2.65rem)] leading-[1.08]">Adoración más allá del domingo.</h2>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink/70 md:text-lg">
               Nuestro corazón es crear música que lleve a las personas a la presencia de Dios.
               Experimenta nuestra adoración dondequiera que estés.
             </p>
@@ -71,26 +71,28 @@ const WorshipMusicSection = () => {
           )}
         </div>
 
-        <div className="mx-auto mt-10 flex w-full max-w-5xl items-center justify-between gap-4">
+        <div className="mt-7 flex w-full items-center justify-between gap-4">
           <p className="text-sm uppercase tracking-[0.2em] text-ink/45">Videos de adoración</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => scrollBy(-1)}
-              className="h-9 w-9 border border-ink/15 text-ink transition hover:bg-white"
-              aria-label="Ver videos anteriores"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollBy(1)}
-              className="h-9 w-9 border border-ink/15 text-ink transition hover:bg-white"
-              aria-label="Ver más videos"
-            >
-              →
-            </button>
-          </div>
+          {(isLoading || videos.length > 0) && (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => scrollBy(-1)}
+                className="h-9 w-9 border border-ink/15 text-ink transition hover:bg-white"
+                aria-label="Ver videos anteriores"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollBy(1)}
+                className="h-9 w-9 border border-ink/15 text-ink transition hover:bg-white"
+                aria-label="Ver más videos"
+              >
+                →
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="video-carousel-shell">
@@ -130,7 +132,7 @@ const WorshipMusicSection = () => {
                   className="group video-carousel-item video-card bg-transparent"
                   aria-label={`Reproducir: ${video.title}`}
                 >
-                  <div className="video-card-thumb bg-white shadow-[0_12px_30px_rgba(2,21,38,0.06)]">
+                  <div className="video-card-thumb bg-white">
                     <YouTubeThumbnail videoId={video.id} src={video.thumbnail} />
                     <div className="absolute inset-0 flex items-center justify-center bg-ink/20 transition group-hover:bg-ink/30">
                       <PlayGlyph />
@@ -154,7 +156,7 @@ const WorshipMusicSection = () => {
         </div>
 
         {showingStale && videos.length > 0 && (
-          <p className="mt-6 text-sm text-ink/45">
+          <p className="mt-4 text-sm text-ink/45">
             Mostrando los últimos videos recuperados. Se actualizarán automáticamente cuando
             YouTube esté disponible.
           </p>

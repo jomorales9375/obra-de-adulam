@@ -68,15 +68,14 @@ const LatestServicesSection = () => {
 
   return (
     <section className="relative overflow-hidden bg-ink text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(11,79,156,0.35),transparent_50%)]" />
-      <div className="container-site relative z-10 py-16 md:py-24">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal className="max-w-3xl">
+      <div className="container-site relative z-10 py-12 md:py-16 pb-14 md:pb-16">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <Reveal className="max-w-2xl">
             <p className="eyebrow text-brass-soft">Últimos servicios</p>
-            <h2 className="display mt-4 text-display-md text-white">
+            <h2 className="display mt-3 text-[clamp(1.85rem,3.2vw,2.65rem)] leading-[1.08] text-white">
               Encuentra a Dios dondequiera que estés.
             </h2>
-            <p className="mt-5 max-w-2xl text-lg text-white/70">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
               Mira nuestros livestreams más recientes. La presencia de Dios no está limitada
               a un edificio.
             </p>
@@ -119,7 +118,7 @@ const LatestServicesSection = () => {
             ))}
           </div>
         ) : videos.length === 0 ? (
-          <Reveal className="mt-10 max-w-3xl border border-white/10 bg-white/5 p-8">
+          <Reveal className="mt-8 max-w-2xl border-t border-white/15 pt-6">
             <p className="font-display text-2xl text-white">Aún no hay livestreams recientes</p>
             <p className="mt-3 max-w-2xl text-white/65">
               Cuando publiquemos un servicio en vivo, aparecerá aquí automáticamente.
@@ -140,14 +139,13 @@ const LatestServicesSection = () => {
         )}
 
         {showingStale && videos.length > 0 && (
-          <p className="mt-8 text-sm text-white/45">
+          <p className="mt-6 text-sm text-white/45">
             Mostrando los últimos videos recuperados. Se actualizarán automáticamente cuando
             YouTube esté disponible.
           </p>
         )}
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-paper" />
       <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
     </section>
   );

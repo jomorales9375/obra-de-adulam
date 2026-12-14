@@ -6,10 +6,11 @@ import HomeHero from './HomeHero';
 import LatestServicesSection from './LatestServicesSection';
 import WorshipMusicSection from './WorshipMusicSection';
 import { CHURCH } from '../config/church';
+import './HomePage.css';
 
 const HomePage = () => {
   return (
-    <div className="overflow-x-hidden bg-paper">
+    <div className="home-editorial overflow-x-hidden bg-paper">
       <Seo
         title={`${CHURCH.name} - ${CHURCH.tagline}`}
         description={`Descubre Obra de Adulam, una iglesia en Richmond, CA, donde puedes encontrar a Dios, comunidad y crecimiento en la fe. Servicios dominicales a las ${CHURCH.serviceTime}.`}
@@ -21,23 +22,23 @@ const HomePage = () => {
       <HomeHero />
 
       {/* 2. Welcome / identity */}
-      <section className="relative bg-paper pb-8 pt-6 md:pb-10 md:pt-8">
+      <section className="home-welcome relative bg-paper">
         <div className="container-site">
-          <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-12">
             <Reveal className="lg:col-span-5">
               <p className="eyebrow">Bienvenido</p>
-              <h2 className="display mt-4 text-display-md">
+              <h2 className="display mt-3 max-w-md text-[clamp(1.85rem,3.2vw,2.65rem)] leading-[1.08]">
                 Un lugar para encontrar a Dios, comunidad y propósito.
               </h2>
             </Reveal>
             <Reveal className="lg:col-span-6 lg:col-start-7" delay={2}>
-              <p className="text-lg leading-relaxed text-ink/70 md:text-xl">
+              <p className="max-w-xl text-base leading-relaxed text-ink/70 md:text-lg">
                 Somos una iglesia que cree en el poder transformador del evangelio de
                 Jesucristo. Nuestra misión es glorificar a Dios haciendo discípulos —
                 creando un espacio donde todos se sientan bienvenidos y la fe crezca
                 a través de la adoración, el servicio y la comunidad.
               </p>
-              <Link to="/about" className="link-underline mt-8 inline-flex text-ocean">
+              <Link to="/about" className="link-underline mt-4 inline-flex text-ocean">
                 Conoce más sobre nosotros
               </Link>
             </Reveal>
@@ -46,100 +47,97 @@ const HomePage = () => {
       </section>
 
       {/* 3. Service times + location */}
-      <section className="relative overflow-hidden bg-paper py-20 md:py-28">
+      <section className="home-visit relative bg-paper">
         <div className="container-site">
-          <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
-            <Reveal className="relative min-h-[28rem] overflow-hidden bg-ink text-white lg:col-span-7">
-              <img
-                src="/service.jpg"
-                alt="Servicio de adoración en Obra de Adulam"
-                className="absolute inset-0 h-full w-full object-cover opacity-50"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/20" />
-              <div className="relative z-10 flex h-full flex-col justify-end p-8 md:p-12">
-                <p className="eyebrow text-brass-soft">Este domingo</p>
-                <p className="mt-4 font-display text-5xl md:text-6xl">{CHURCH.serviceTime}</p>
-                <p className="mt-3 max-w-md text-white/75">
-                  {CHURCH.serviceDay} · {CHURCH.addressShort}
-                </p>
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <Link to="/visit" className="btn-light !px-6 !py-3 uppercase tracking-[0.12em]">
-                    Cómo llegar
-                  </Link>
-                  <a
-                    href={CHURCH.mapsLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary text-white !px-6 !py-3 uppercase tracking-[0.12em]"
-                  >
-                    Abrir mapa
-                  </a>
+          <div className="grid items-start gap-10 border-t border-ink/10 pt-8 lg:grid-cols-12 lg:gap-14 lg:pt-10">
+            <Reveal className="lg:col-span-6">
+              <div className="grid items-end gap-6 sm:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] sm:gap-8">
+                <div className="home-visit-photo relative overflow-hidden">
+                  <img
+                    src="/service.jpg"
+                    alt="Servicio de adoración en Obra de Adulam"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="pb-1">
+                  <p className="eyebrow text-brass">Este domingo</p>
+                  <p className="mt-2 font-display text-[clamp(2.6rem,5vw,4.25rem)] leading-none text-ink">
+                    {CHURCH.serviceTime}
+                  </p>
+                  <p className="mt-3 max-w-sm text-ink/70">
+                    {CHURCH.serviceDay} · {CHURCH.addressShort}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Link to="/visit" className="btn-primary !px-6 !py-3 uppercase tracking-[0.12em]">
+                      Cómo llegar
+                    </Link>
+                    <a
+                      href={CHURCH.mapsLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost !px-6 !py-3 uppercase tracking-[0.12em]"
+                    >
+                      Abrir mapa
+                    </a>
+                  </div>
                 </div>
               </div>
             </Reveal>
 
-            <Reveal className="flex flex-col justify-between bg-sand-soft p-8 md:p-10 lg:col-span-5" delay={2}>
-              <div>
-                <p className="eyebrow">Qué esperar</p>
-                <h3 className="display mt-4 text-3xl md:text-4xl">
-                  Ven como estás. Quédate como familia.
-                </h3>
-                <ul className="mt-8 space-y-5 text-ink/70">
-                  <li className="border-t border-ink/10 pt-5">
-                    <span className="block font-medium text-ink">Adoración viva</span>
-                    Un tiempo íntimo para encontrar la presencia de Dios.
-                  </li>
-                  <li className="border-t border-ink/10 pt-5">
-                    <span className="block font-medium text-ink">Enseñanza bíblica</span>
-                    Palabra clara y profunda para tu caminar diario.
-                  </li>
-                  <li className="border-t border-ink/10 pt-5">
-                    <span className="block font-medium text-ink">Cuidado de niños</span>
-                    Espacio especial para los más pequeños durante el servicio.
-                  </li>
-                  <li className="border-t border-ink/10 pt-5">
-                    <span className="block font-medium text-ink">Estacionamiento gratuito</span>
-                    Amplio espacio disponible en el lugar.
-                  </li>
-                </ul>
-              </div>
+            <Reveal className="lg:col-span-6 lg:col-start-7" delay={2}>
+              <p className="eyebrow">Qué esperar</p>
+              <h3 className="display mt-3 text-[clamp(1.7rem,2.6vw,2.25rem)] leading-tight">
+                Ven como estás. Quédate como familia.
+              </h3>
+              <ul className="mt-5 divide-y divide-ink/10 text-ink/70">
+                <li className="py-3.5">
+                  <span className="block font-medium text-ink">Adoración viva</span>
+                  Un tiempo íntimo para encontrar la presencia de Dios.
+                </li>
+                <li className="py-3.5">
+                  <span className="block font-medium text-ink">Enseñanza bíblica</span>
+                  Palabra clara y profunda para tu caminar diario.
+                </li>
+                <li className="py-3.5">
+                  <span className="block font-medium text-ink">Cuidado de niños</span>
+                  Espacio especial para los más pequeños durante el servicio.
+                </li>
+                <li className="py-3.5">
+                  <span className="block font-medium text-ink">Estacionamiento gratuito</span>
+                  Amplio espacio disponible en el lugar.
+                </li>
+              </ul>
             </Reveal>
           </div>
         </div>
       </section>
 
       {/* 4. Vision / mission */}
-      <section className="relative overflow-hidden bg-ink text-white">
-        <div className="absolute inset-0">
-          <img
-            src="/teaching.jpg"
-            alt=""
-            className="h-full w-full object-cover opacity-25"
-            loading="lazy"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink/92 to-ocean/40" />
-        </div>
-        <div className="container-site relative z-10 py-24 md:py-32">
-          <Reveal className="mx-auto max-w-4xl text-center">
-            <p className="eyebrow text-brass-soft">Nuestra visión</p>
-            <blockquote className="mt-8 font-display text-display-md italic text-white">
-              “Llamados a enseñar y ejercer el sacerdocio de Dios en los últimos tiempos.”
-            </blockquote>
-            <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-white/70">
-              Existimos para glorificar a Dios, formar discípulos y servir a nuestra
-              comunidad con amor. Creemos que cada persona puede encontrar restauración,
-              propósito y esperanza en Cristo.
-            </p>
-            <Link
-              to="/about"
-              className="btn-secondary mt-10 inline-flex text-white uppercase tracking-[0.14em]"
-            >
-              Nuestras creencias
-            </Link>
+      <section className="home-vision relative bg-paper">
+        <div className="container-site">
+          <Reveal className="grid gap-6 border-y border-ink/10 py-8 md:grid-cols-12 md:items-end md:gap-10 md:py-10">
+            <div className="md:col-span-6">
+              <p className="eyebrow">Nuestra visión</p>
+              <blockquote className="mt-3 max-w-2xl font-display text-[clamp(1.7rem,3.1vw,2.55rem)] italic leading-[1.18] text-ink">
+                “Llamados a enseñar y ejercer el sacerdocio de Dios en los últimos tiempos.”
+              </blockquote>
+            </div>
+            <div className="md:col-span-6 md:col-start-7">
+              <p className="max-w-md text-base leading-relaxed text-ink/70">
+                Existimos para glorificar a Dios, formar discípulos y servir a nuestra
+                comunidad con amor. Creemos que cada persona puede encontrar restauración,
+                propósito y esperanza en Cristo.
+              </p>
+              <Link
+                to="/about"
+                className="btn-ghost mt-5 inline-flex uppercase tracking-[0.14em]"
+              >
+                Nuestras creencias
+              </Link>
+            </div>
           </Reveal>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-ink" />
       </section>
 
       {/* 5. Latest services (YouTube) */}
@@ -149,12 +147,14 @@ const HomePage = () => {
       <WorshipMusicSection />
 
       {/* 7. Events */}
-      <section className="relative bg-paper py-20 md:py-28">
+      <section className="home-events relative bg-paper">
         <div className="container-site">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <Reveal>
               <p className="eyebrow">Próximos eventos</p>
-              <h2 className="display mt-4 text-display-md">Vive la fe en comunidad.</h2>
+              <h2 className="display mt-3 text-[clamp(1.85rem,3.2vw,2.65rem)] leading-[1.08]">
+                Vive la fe en comunidad.
+              </h2>
             </Reveal>
             <Reveal delay={2}>
               <Link to="/events" className="link-underline text-ocean">
@@ -163,33 +163,31 @@ const HomePage = () => {
             </Reveal>
           </div>
 
-          <Reveal className="mt-12 overflow-hidden border border-ink/10 bg-white" delay={1}>
-            <div className="grid md:grid-cols-2">
-              <div className="media-zoom relative min-h-[16rem] md:min-h-full">
-                <img
-                  src="/Orange and Blue Modern Festive Worship Event Instagram Post.jpg"
-                  alt="Eventos especiales de Obra de Adulam"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <div className="flex flex-col justify-center p-8 md:p-12">
-                <p className="text-sm uppercase tracking-[0.2em] text-ocean">Comunidad</p>
-                <h3 className="display mt-3 text-3xl md:text-4xl">
-                  Mantente al día con lo que Dios está haciendo
-                </h3>
-                <p className="mt-5 text-ink/65 leading-relaxed">
-                  Estamos preparando tiempos especiales de ministración, comunión y
-                  servicio. Síguenos en redes o únete a nosotros cada domingo.
-                </p>
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <Link to="/events" className="btn-primary uppercase tracking-[0.12em]">
-                    Explorar eventos
-                  </Link>
-                  <Link to="/visit" className="btn-ghost uppercase tracking-[0.12em]">
-                    Visítanos
-                  </Link>
-                </div>
+          <Reveal className="mt-8 grid items-center gap-7 md:grid-cols-12 md:gap-8" delay={1}>
+            <div className="media-zoom relative aspect-[4/3] overflow-hidden bg-sand-soft md:col-span-6">
+              <img
+                src="/Orange and Blue Modern Festive Worship Event Instagram Post.jpg"
+                alt="Eventos especiales de Obra de Adulam"
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <div className="md:col-span-6">
+              <p className="text-sm uppercase tracking-[0.2em] text-ocean">Comunidad</p>
+              <h3 className="display mt-3 text-[clamp(1.6rem,2.5vw,2.15rem)] leading-tight">
+                Mantente al día con lo que Dios está haciendo
+              </h3>
+              <p className="mt-4 max-w-lg leading-relaxed text-ink/65">
+                Estamos preparando tiempos especiales de ministración, comunión y
+                servicio. Síguenos en redes o únete a nosotros cada domingo.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/events" className="btn-primary uppercase tracking-[0.12em]">
+                  Explorar eventos
+                </Link>
+                <Link to="/visit" className="btn-ghost uppercase tracking-[0.12em]">
+                  Visítanos
+                </Link>
               </div>
             </div>
           </Reveal>
@@ -197,33 +195,33 @@ const HomePage = () => {
       </section>
 
       {/* 8. Invitation */}
-      <section className="relative overflow-hidden bg-ink text-white">
+      <section className="home-invitation relative overflow-hidden bg-ink text-white">
         <div className="absolute inset-0">
           <img
             src="/community.jpg"
             alt=""
-            className="h-full w-full object-cover opacity-30"
+            className="h-full w-full object-cover opacity-25"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ocean/50" />
+          <div className="absolute inset-0 bg-ink/78" />
         </div>
-        <div className="container-site relative z-10 py-24 md:py-32">
+        <div className="container-site relative z-10">
           <Reveal className="max-w-3xl">
             <p className="eyebrow text-brass-soft">Te esperamos</p>
-            <h2 className="display mt-4 text-display-md text-white">
+            <h2 className="display mt-3 max-w-xl text-[clamp(1.85rem,3.2vw,2.75rem)] leading-[1.08] text-white">
               Da el siguiente paso. Hay un lugar para ti aquí.
             </h2>
-            <p className="mt-6 max-w-xl text-lg text-white/70">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
               Ya sea tu primera visita, una petición de oración o el deseo de servir —
               queremos caminar contigo.
             </p>
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <Link to="/visit" className="btn-light uppercase tracking-[0.14em]">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link to="/visit" className="btn-light whitespace-nowrap uppercase tracking-[0.14em]">
                 Planifica Tu Visita
               </Link>
               <Link
                 to="/prayer"
-                className="btn-secondary text-white uppercase tracking-[0.14em]"
+                className="btn-secondary whitespace-nowrap text-white uppercase tracking-[0.14em]"
               >
                 Enviar petición de oración
               </Link>
