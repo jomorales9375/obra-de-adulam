@@ -7,7 +7,7 @@ const HomeHero = () => {
   const [ready, setReady] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [scrollY, setScrollY] = useState(0);
-  const [collageFit, setCollageFit] = useState({ scale: 1, shift: 0 });
+  const [collageFit, setCollageFit] = useState({ scale: 1, shift: 0, shiftX: 0 });
   const collageRef = useRef(null);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ const HomeHero = () => {
 
     const fitCollage = () => {
       if (window.innerWidth < 1024) {
-        setCollageFit((current) => (current.scale === 1 && current.shift === 0 ? current : { scale: 1, shift: 0 }));
+        setCollageFit((current) => (current.scale === 1 && current.shift === 0 && current.shiftX === 0 ? current : { scale: 1, shift: 0, shiftX: 0 }));
         return;
       }
 
@@ -53,11 +53,17 @@ const HomeHero = () => {
       const inner = node.firstElementChild;
       if (!section || !inner) return;
 
+      const grid = node.parentElement?.parentElement;
       const previous = inner.style.transform;
+      const previousGrid = grid ? grid.style.transform : '';
       inner.style.transform = 'none';
+      if (grid) grid.style.transform = 'none';
       const sectionRect = section.getBoundingClientRect();
       const innerRect = inner.getBoundingClientRect();
+      const text = section.querySelector('h1')?.parentElement;
+      const textRect = text ? text.getBoundingClientRect() : null;
       inner.style.transform = previous;
+      if (grid) grid.style.transform = previousGrid;
 
       const topLimit = sectionRect.top + 96;
       const bottomLimit = sectionRect.bottom - 28;
@@ -65,16 +71,22 @@ const HomeHero = () => {
       const needed = innerRect.height;
       const scale = needed > available && available > 0 ? Math.min(1, available / needed) : 1;
       const scaledHeight = needed * scale;
-      const text = section.querySelector('h1')?.parentElement;
-      const textRect = text ? text.getBoundingClientRect() : null;
       const textCenter = textRect ? textRect.top + textRect.height / 2 : topLimit + available / 2;
       let centeredTop = textCenter - scaledHeight / 2;
       centeredTop = Math.max(topLimit, Math.min(centeredTop, bottomLimit - scaledHeight));
       const shift = centeredTop - innerRect.top;
+      const textLeft = textRect ? textRect.left : innerRect.left;
+      const collageRight = innerRect.left + innerRect.width * scale;
+      const groupWidth = collageRight - textLeft;
+      const shiftX = Math.round((window.innerWidth - groupWidth) / 2 - textLeft);
 
       setCollageFit((current) => {
-        if (Math.abs(current.scale - scale) < 0.005 && Math.abs(current.shift - shift) < 0.5) return current;
-        return { scale, shift };
+        if (
+          Math.abs(current.scale - scale) < 0.005 &&
+          Math.abs(current.shift - shift) < 0.5 &&
+          Math.abs(current.shiftX - shiftX) < 0.5
+        ) return current;
+        return { scale, shift, shiftX };
       });
     };
 
@@ -148,7 +160,10 @@ const HomeHero = () => {
 
       <div className="absolute inset-x-0 top-0 z-[1] h-28 bg-gradient-to-b from-ink/62 via-ink/18 to-transparent lg:h-24 lg:from-ink/40 lg:via-ink/6" />
       <div className="container-site relative z-10">
-        <div className="grid items-center gap-8 pb-6 pt-28 md:gap-10 md:pb-10 md:pt-32 lg:h-[calc(100svh-1rem)] lg:max-h-[54rem] lg:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)] lg:gap-6 lg:pb-10 lg:pt-24 xl:gap-8">
+        <div
+          className="grid items-center gap-8 pb-6 pt-28 md:gap-10 md:pb-10 md:pt-32 lg:h-[calc(100svh-1rem)] lg:max-h-[54rem] lg:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)] lg:gap-6 lg:pb-10 lg:pt-24 xl:gap-8"
+          style={{ transform: `translateX(${collageFit.shiftX}px)` }}
+        >
           <div className="flex items-center lg:min-h-[32rem]">
             <div
               className={`home-hero-copy max-w-[38rem] transition-all duration-1000 ease-cinematic ${
