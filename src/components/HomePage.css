@@ -369,3 +369,58 @@ body:has(.home-editorial) footer > .absolute.inset-0 {
     max-height: 14rem;
   }
 }
+
+/* Homepage content measures. Backgrounds stay full width; containers stay centered. */
+.home-editorial .container-site,
+body:has(.home-editorial) header .container-site,
+body:has(.home-editorial) footer .container-site {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body:has(.home-editorial) header .container-site {
+  max-width: 1440px;
+}
+
+.home-editorial > section:first-of-type .container-site {
+  max-width: 1600px;
+}
+
+.home-editorial .home-welcome .container-site {
+  max-width: 1200px;
+}
+
+.home-editorial .home-visit .container-site,
+.home-editorial .home-events .container-site {
+  max-width: 1240px;
+}
+
+.home-editorial .home-vision .container-site {
+  max-width: 1100px;
+}
+
+.home-editorial > section.bg-ink:not(.home-invitation) .container-site,
+.home-editorial > section.bg-sand-soft .container-site,
+.home-editorial .home-invitation .container-site,
+body:has(.home-editorial) footer .container-site {
+  max-width: 1280px;
+}
+
+@media (min-width: 1280px) {
+  .home-editorial .container-site,
+  body:has(.home-editorial) header .container-site,
+  body:has(.home-editorial) footer .container-site {
+    padding-left: 3.25rem;
+    padding-right: 3.25rem;
+  }
+}
+
+@media (min-width: 1680px) {
+  .home-editorial .container-site,
+  body:has(.home-editorial) header .container-site,
+  body:has(.home-editorial) footer .container-site {
+    padding-left: 3.75rem;
+    padding-right: 3.75rem;
+  }
+}
