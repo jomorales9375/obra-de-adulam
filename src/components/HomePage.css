@@ -1,7 +1,266 @@
 .home-editorial {
+  --home-navy: #0b2235;
+  --home-ivory: #f6f2e9;
+  --home-sand: #e7ddcc;
+  --home-gold: #b89a60;
+  --home-slate: #344c60;
+  --home-charcoal: #343b40;
+  background-color: var(--home-ivory);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  color: var(--home-charcoal);
+}
+
+body:has(.home-editorial),
+body:has(.home-editorial) .site-shell {
+  background-color: #f6f2e9;
+}
+
+.home-editorial.bg-paper,
+.home-editorial .bg-paper {
+  background-color: #f6f2e9;
+}
+
+.home-editorial .bg-sand-soft,
+.home-editorial .bg-sand-soft\/50 {
+  background-color: #e7ddcc;
+}
+
+.home-editorial .home-welcome,
+.home-editorial .home-visit,
+.home-editorial .home-vision,
+.home-editorial .home-events {
+  background-color: #f6f2e9;
+}
+
+.home-editorial .home-vision {
+  background-image: linear-gradient(180deg, #f6f2e9 0%, #f3eee4 48%, #f6f2e9 100%);
+}
+
+.home-editorial section.bg-sand-soft {
+  background-color: #e7ddcc;
+  background-image: linear-gradient(180deg, #f6f2e9 0%, #e7ddcc 4.5rem, #e7ddcc calc(100% - 4.5rem), #f6f2e9 100%);
+}
+
+.home-editorial .bg-ink,
+.home-editorial .bg-ink\/80,
+.home-editorial section.bg-ink {
+  background-color: #0b2235;
+}
+
+.home-editorial .bg-ink\/78 {
+  background-color: rgba(11, 34, 53, 0.78);
+}
+
+.home-editorial .bg-ink\/50 {
+  background-color: rgba(11, 34, 53, 0.5);
+}
+
+.home-editorial .bg-ink\/20 {
+  background-color: rgba(11, 34, 53, 0.2);
+}
+
+.home-editorial .bg-ink\/10,
+.home-editorial .bg-ink\/5 {
+  background-color: rgba(52, 59, 64, 0.1);
+}
+
+.home-editorial .bg-white,
+.home-editorial .bg-white\/95,
+.home-editorial .bg-white\/70 {
+  background-color: #f6f2e9;
+}
+
+.home-editorial .hover\:bg-white:hover,
+.home-editorial .hover\:bg-sand-soft:hover {
+  background-color: #f6f2e9;
+}
+
+.home-editorial .home-hero-bg {
   background:
-    radial-gradient(1200px 420px at 8% 18%, rgba(176, 141, 87, 0.05), transparent 60%),
-    #faf9f7;
+    radial-gradient(1100px 520px at 16% 22%, rgba(184, 154, 96, 0.12), rgba(246, 242, 233, 0) 62%),
+    radial-gradient(900px 520px at 76% 20%, rgba(52, 76, 96, 0.08), rgba(246, 242, 233, 0) 56%),
+    linear-gradient(180deg, #f6f2e9 0%, #f6f2e9 72%, #f3eee4 100%);
+}
+
+.home-editorial .display,
+.home-editorial .text-ink,
+.home-editorial .btn-ghost,
+.home-editorial .btn-light {
+  color: #343b40;
+}
+
+.home-editorial .text-white,
+.home-editorial .display.text-white,
+.home-editorial .video-card-meta.text-white,
+.home-editorial .video-card-title.text-white {
+  color: #f6f2e9;
+}
+
+.home-editorial .text-ink\/70,
+.home-editorial .text-ink\/68,
+.home-editorial .text-ink\/65,
+.home-editorial .text-ink\/60,
+.home-editorial .text-ink\/55 {
+  color: #344c60;
+}
+
+.home-editorial .text-ink\/50,
+.home-editorial .text-ink\/45 {
+  color: #344c60;
+}
+
+.home-editorial .text-ocean,
+.home-editorial .eyebrow {
+  color: #344c60;
+}
+
+.home-editorial .eyebrow.text-brass,
+.home-editorial .text-brass {
+  color: #344c60;
+}
+
+.home-editorial .text-brass-soft,
+.home-editorial .eyebrow.text-brass-soft {
+  color: #b89a60;
+}
+
+.home-editorial .text-white\/80,
+.home-editorial .text-white\/70,
+.home-editorial .text-white\/65 {
+  color: rgba(246, 242, 233, 0.86);
+}
+
+.home-editorial .text-white\/55,
+.home-editorial .text-white\/45 {
+  color: rgba(246, 242, 233, 0.76);
+}
+
+.home-editorial .border-ink\/10,
+.home-editorial .border-ink\/15,
+.home-editorial .divide-ink\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(184, 154, 96, 0.42);
+}
+
+.home-editorial .border-white\/15,
+.home-editorial .border-white\/10 {
+  border-color: rgba(184, 154, 96, 0.38);
+}
+
+.home-editorial .btn-primary {
+  background-color: #0b2235;
+  color: #f6f2e9;
+}
+
+.home-editorial .btn-primary:hover {
+  background-color: #344c60;
+}
+
+.home-editorial .btn-light {
+  background-color: #f6f2e9;
+  color: #0b2235;
+}
+
+.home-editorial .btn-light:hover {
+  background-color: #e7ddcc;
+}
+
+.home-editorial .btn-ghost {
+  border-color: rgba(184, 154, 96, 0.55);
+  color: #343b40;
+}
+
+.home-editorial .btn-ghost:hover {
+  border-color: #b89a60;
+  background-color: rgba(231, 221, 204, 0.55);
+}
+
+.home-editorial .btn-secondary {
+  border-color: rgba(246, 242, 233, 0.45);
+  color: #f6f2e9;
+}
+
+.home-editorial .from-ink\/62 {
+  --tw-gradient-from: rgba(11, 34, 53, 0.62) var(--tw-gradient-from-position);
+}
+
+body:has(.home-editorial) header.bg-paper\/90,
+body:has(.home-editorial) header[class*="bg-paper"] {
+  background-color: rgba(246, 242, 233, 0.92);
+  border-color: rgba(184, 154, 96, 0.28);
+}
+
+body:has(.home-editorial) header .text-ink {
+  color: #343b40;
+}
+
+body:has(.home-editorial) header .text-ink\/50,
+body:has(.home-editorial) header .text-ink\/60 {
+  color: #344c60;
+}
+
+body:has(.home-editorial) header .text-ocean {
+  color: #344c60;
+}
+
+body:has(.home-editorial) .bg-\[\#FAF9F7\] {
+  background-color: #f6f2e9;
+  color: #343b40;
+}
+
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .text-ink,
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .text-ink\/75 {
+  color: #343b40;
+}
+
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .text-ocean,
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .hover\:text-ocean:hover {
+  color: #344c60;
+}
+
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .text-ink\/50 {
+  color: #344c60;
+}
+
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .border-ink\/10 {
+  border-color: rgba(184, 154, 96, 0.42);
+}
+
+body:has(.home-editorial) .bg-\[\#FAF9F7\] .btn-primary {
+  background-color: #0b2235;
+  color: #f6f2e9;
+}
+
+body:has(.home-editorial) footer.bg-ink {
+  background-color: #0b2235;
+  color: #f6f2e9;
+}
+
+body:has(.home-editorial) footer .text-white {
+  color: #f6f2e9;
+}
+
+body:has(.home-editorial) footer .text-white\/80,
+body:has(.home-editorial) footer .text-white\/70,
+body:has(.home-editorial) footer .text-white\/65 {
+  color: rgba(246, 242, 233, 0.86);
+}
+
+body:has(.home-editorial) footer .text-white\/55,
+body:has(.home-editorial) footer .text-white\/45 {
+  color: rgba(246, 242, 233, 0.76);
+}
+
+body:has(.home-editorial) footer .text-brass-soft,
+body:has(.home-editorial) footer .eyebrow {
+  color: #b89a60;
+}
+
+body:has(.home-editorial) footer .border-white\/10 {
+  border-color: rgba(184, 154, 96, 0.35);
+}
+
+body:has(.home-editorial) footer > .absolute.inset-0 {
+  background-image: radial-gradient(ellipse at bottom left, rgba(184, 154, 96, 0.1), transparent 55%);
 }
 
 .home-welcome {
